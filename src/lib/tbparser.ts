@@ -79,6 +79,7 @@ export class TBParser {
       this.check(TokenType.BLOCK_Y) ||
       this.check(TokenType.BLOCK_DW) ||
       this.check(TokenType.BLOCK_DM) ||
+      this.check(TokenType.BLOCK_RDM) ||
       this.check(TokenType.BLOCK_M) ||
       this.check(TokenType.BLOCK_H) ||
       this.check(TokenType.BLOCK_N) ||

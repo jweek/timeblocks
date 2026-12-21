@@ -160,6 +160,14 @@ export class Compiler {
     if (!rest.length) return new Constant(isAnd);
     return rest.length === 1 ? rest[0] : new Combine(isAnd, rest);
   }
+  /** the length of the month of a day, by the Gregorian calendar */
+  private static daysInMonth(day: Date): number {
+    // setUTCFullYear, because Date.UTC reads years 0 to 99 as 1900 to 1999
+    const end = new Date(0);
+    end.setUTCFullYear(day.getUTCFullYear(), day.getUTCMonth() + 1, 0);
+    return end.getUTCDate();
+  }
+
   static compileBlock(node: BlockNode): Source {
     const type = node.token_type;
     if (type === TokenType.BLOCK_ALL) return new Constant(true);
@@ -191,6 +199,9 @@ export class Compiler {
         return new Days((day) => bits.get(day.getUTCMonth()));
       case TokenType.BLOCK_DM:
         return new Days((day) => bits.get(day.getUTCDate() - 1));
+      case TokenType.BLOCK_RDM:
+        // 1 is the last day of the month
+        return new Days((day) => bits.get(Compiler.daysInMonth(day) - day.getUTCDate()));
       case TokenType.BLOCK_DW:
         // bit 0 is Monday. getUTCDay() counts from Sunday
         return new Days((day) => bits.get((day.getUTCDay() + 6) % 7));

@@ -52,16 +52,21 @@
  *   --tb-tok-block     highlighted block such as DW      #2e5aac   #8ab4f8
  *   --tb-tok-operator  highlighted AND, OR, NOT, + and - #b02a60   #f58ab0
  *   --tb-tok-separator highlighted commas and brackets   #5b6470   #9aa3ae
- *   --tb-blk-calendar  block editor: DW DM M Y D blocks   #3b6bc9   #3a62a8
- *   --tb-blk-time      block editor: H N S T blocks       #7e4bc0   #7048ab
- *   --tb-blk-repeat    block editor: R blocks             #23805a   #217352
- *   --tb-blk-constant  block editor: ALL and NONE         #667281   #5a6573
- *   --tb-blk-group     block editor: groups               #b8620c   #a85a10
- *   --tb-blk-operator  block editor: operators            #c2336f   #aa2f62
- *   --tb-blk-slot      block editor: empty slots          #e3e7ed   #2a3038
- *   --tb-blk-text      text on a block                    #ffffff   #ffffff
- *   --tb-blk-field     fields and toggles on a block      #f3f5f8   #e6e9ed
- *   --tb-blk-ink       text in those fields               #1b1f24   #14171b
+ *   --tb-blk-calendar  block editor: DW DM RDM M Y D blocks       #0b6f7a   #56d4dd
+ *   --tb-blk-time      block editor: H N S T blocks               #7b34a8   #d787ff
+ *   --tb-blk-repeat    block editor: R blocks                     #0a7a3a   #5fff87
+ *   --tb-blk-constant  block editor: ALL and NONE                 #5d6b5f   #8a9a8e
+ *   --tb-blk-group     block editor: groups                       #a45d00   #ffb454
+ *   --tb-blk-operator  block editor: operators                    #b3226f   #ff79c6
+ *   --tb-blk-bg        block editor: background                   #f3f0e6   #0a0e0b
+ *   --tb-blk-surface   block editor: a block's fill               #ebe7da   #0e1410
+ *   --tb-blk-line      block editor: borders                      #b9b39c   #1f3a28
+ *   --tb-blk-fg        block editor: text                         #1c2b20   #a6f0b8
+ *   --tb-blk-dim       block editor: secondary text               #5d6b5f   #4f8a5e
+ *   --tb-blk-alert     block editor: NOT and errors               #b3202f   #ff5f6d
+ *   --tb-blk-hover     block editor: a button under the pointer   #dcd7c6   #15261b
+ *   --tb-blk-focus     block editor: the focus outline            #0a7a3a   #39ff88
+ *   --tb-blk-on        text on a filled block or toggle           #f3f0e6   #0a0e0b
  *   --tb-font          font family of the controls
  *   --tb-font-mono     font family of the schedule text
  *   --tb-font-size     font size
@@ -81,7 +86,7 @@
  *               tb-blocks__toggles--7 tb-blocks__toggles--10 tb-blocks__toggles--12
  *               tb-blocks__operator tb-blocks__not tb-blocks__add tb-blocks__name tb-blocks__operand
  *               tb-blocks__body
- *               tb-blocks__spacer--slot tb-blocks__spacer--last tb-blocks__block--calendar
+ *               tb-blocks__spacer--slot tb-blocks__block--calendar
  *               tb-blocks__block--time tb-blocks__block--repeat tb-blocks__block--constant
  *   query       tb-query tb-query__controls tb-query__field tb-query__preview tb-query__tabs
  *               tb-query__editor tb-query__highlight tb-query__input tb-query__error tb-query__preview-error
@@ -92,7 +97,7 @@
  * HOOKS (present on the elements, no default style; use them in your own rules)
  *   calendar    tb-calendar__body tb-calendar__previous tb-calendar__today tb-calendar__next
  *               tb-calendar__view tb-calendar__year tb-calendar__month tb-calendar__hour
- *   blocks      tb-blocks__join
+ *   blocks      tb-blocks__join tb-blocks__spacer--last
  *               tb-blocks__expand tb-blocks__contract tb-blocks__move
  *               tb-blocks__remove tb-blocks__add-comment
  *   query       tb-query__tab tb-query__text tb-query__blocks
@@ -132,16 +137,21 @@
   --tb-tok-block: #2e5aac;
   --tb-tok-operator: #b02a60;
   --tb-tok-separator: #5b6470;
-  --tb-blk-calendar: #3b6bc9;
-  --tb-blk-time: #7e4bc0;
-  --tb-blk-repeat: #23805a;
-  --tb-blk-constant: #667281;
-  --tb-blk-group: #b8620c;
-  --tb-blk-operator: #c2336f;
-  --tb-blk-slot: #e3e7ed;
-  --tb-blk-text: #ffffff;
-  --tb-blk-field: #f3f5f8;
-  --tb-blk-ink: #1b1f24;
+  --tb-blk-calendar: #0b6f7a;
+  --tb-blk-time: #7b34a8;
+  --tb-blk-repeat: #0a7a3a;
+  --tb-blk-constant: #5d6b5f;
+  --tb-blk-group: #a45d00;
+  --tb-blk-operator: #b3226f;
+  --tb-blk-bg: #f3f0e6;
+  --tb-blk-surface: #ebe7da;
+  --tb-blk-line: #b9b39c;
+  --tb-blk-fg: #1c2b20;
+  --tb-blk-dim: #5d6b5f;
+  --tb-blk-alert: #b3202f;
+  --tb-blk-hover: #dcd7c6;
+  --tb-blk-focus: #0a7a3a;
+  --tb-blk-on: #f3f0e6;
   --tb-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --tb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --tb-font-size: 14px;
@@ -180,16 +190,21 @@
     --tb-tok-block: #8ab4f8;
     --tb-tok-operator: #f58ab0;
     --tb-tok-separator: #9aa3ae;
-    --tb-blk-calendar: #3a62a8;
-    --tb-blk-time: #7048ab;
-    --tb-blk-repeat: #217352;
-    --tb-blk-constant: #5a6573;
-    --tb-blk-group: #a85a10;
-    --tb-blk-operator: #aa2f62;
-    --tb-blk-slot: #2a3038;
-    --tb-blk-text: #ffffff;
-    --tb-blk-field: #e6e9ed;
-    --tb-blk-ink: #14171b;
+    --tb-blk-calendar: #56d4dd;
+    --tb-blk-time: #d787ff;
+    --tb-blk-repeat: #5fff87;
+    --tb-blk-constant: #8a9a8e;
+    --tb-blk-group: #ffb454;
+    --tb-blk-operator: #ff79c6;
+    --tb-blk-bg: #0a0e0b;
+    --tb-blk-surface: #0e1410;
+    --tb-blk-line: #1f3a28;
+    --tb-blk-fg: #a6f0b8;
+    --tb-blk-dim: #4f8a5e;
+    --tb-blk-alert: #ff5f6d;
+    --tb-blk-hover: #15261b;
+    --tb-blk-focus: #39ff88;
+    --tb-blk-on: #0a0e0b;
   }
 }
 
@@ -223,16 +238,21 @@
   --tb-tok-block: #8ab4f8;
   --tb-tok-operator: #f58ab0;
   --tb-tok-separator: #9aa3ae;
-  --tb-blk-calendar: #3a62a8;
-  --tb-blk-time: #7048ab;
-  --tb-blk-repeat: #217352;
-  --tb-blk-constant: #5a6573;
-  --tb-blk-group: #a85a10;
-  --tb-blk-operator: #aa2f62;
-  --tb-blk-slot: #2a3038;
-  --tb-blk-text: #ffffff;
-  --tb-blk-field: #e6e9ed;
-  --tb-blk-ink: #14171b;
+  --tb-blk-calendar: #56d4dd;
+  --tb-blk-time: #d787ff;
+  --tb-blk-repeat: #5fff87;
+  --tb-blk-constant: #8a9a8e;
+  --tb-blk-group: #ffb454;
+  --tb-blk-operator: #ff79c6;
+  --tb-blk-bg: #0a0e0b;
+  --tb-blk-surface: #0e1410;
+  --tb-blk-line: #1f3a28;
+  --tb-blk-fg: #a6f0b8;
+  --tb-blk-dim: #4f8a5e;
+  --tb-blk-alert: #ff5f6d;
+  --tb-blk-hover: #15261b;
+  --tb-blk-focus: #39ff88;
+  --tb-blk-on: #0a0e0b;
 }
 
 /* ---- shared ---- */
@@ -347,11 +367,17 @@
 /* ---- block editor ---- */
 
 /*
- * The blocks are pieces of a stack that snap together. Each piece takes its color from
- * --tb-piece, and a tab of that color hangs from its bottom edge into the piece below. A group
- * is a C shape: an arm on top, a spine on the left, an arm at the bottom, and the stack it holds
- * inside. Fields are light pills on the pieces, and the buttons are shaded pills.
+ * The default look is a terminal: monospace, square and compressed. A block is a thin outline in
+ * the color of its kind, taken from --tb-piece. A group is an amber outline with a dashed spine, and
+ * an operator reads as a dashed rule and its name. The corporate and playground looks restyle it.
  */
+
+:where(.tb-blocks) {
+  background: var(--tb-blk-bg);
+  color: var(--tb-blk-fg);
+  font: 12px / 1.4 var(--tb-font-mono);
+  padding: 6px;
+}
 
 :where(.tb-blocks__error, .tb-query__error, .tb-query__preview-error) {
   color: var(--tb-error);
@@ -360,23 +386,10 @@
 }
 
 :where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) {
-  background: var(--tb-piece);
-  border-radius: 6px;
-  color: var(--tb-blk-text);
+  background: var(--tb-blk-surface);
+  border: 1px solid var(--tb-piece);
+  color: var(--tb-blk-fg);
   position: relative;
-}
-
-/* the tab that fits into the piece below */
-:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer:not(.tb-blocks__spacer--last))::after {
-  background: var(--tb-piece);
-  border-radius: 0 0 5px 5px;
-  bottom: -5px;
-  content: "";
-  height: 5px;
-  left: 16px;
-  position: absolute;
-  width: 20px;
-  z-index: 2;
 }
 
 :where(.tb-blocks__block--calendar) { --tb-piece: var(--tb-blk-calendar); }
@@ -385,25 +398,28 @@
 :where(.tb-blocks__block--constant) { --tb-piece: var(--tb-blk-constant); }
 :where(.tb-blocks__group) { --tb-piece: var(--tb-blk-group); }
 :where(.tb-blocks__spacer) { --tb-piece: var(--tb-blk-operator); }
-:where(.tb-blocks__spacer--slot) { --tb-piece: var(--tb-blk-slot); color: var(--tb-muted); }
+:where(.tb-blocks__spacer--slot) { --tb-piece: var(--tb-blk-line); color: var(--tb-blk-dim); }
 
 :where(.tb-blocks__block) {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
-  padding: 6px 10px;
+  gap: 2px 6px;
+  margin-right: 1px;
+  padding: 3px 8px;
 }
 
 :where(.tb-blocks__group) {
+  background: transparent;
+  margin-right: 1px;
   padding: 0;
 }
 
-/* the stack inside a group sits in the hollow of the C, to the right of the spine */
+/* the stack inside a group hangs from a dashed spine */
 :where(.tb-blocks__group > .tb-blocks__items) {
-  background: color-mix(in srgb, var(--tb-blk-group) 16%, var(--tb-bg));
-  margin: 0 0 0 18px;
-  padding: 4px 8px 8px;
+  border-left: 1px dashed var(--tb-piece);
+  margin: 0 1px 0 10px;
+  padding: 2px 0 4px 6px;
 }
 
 :where(.tb-blocks__body) {
@@ -413,37 +429,44 @@
 }
 
 :where(.tb-blocks__operand) {
-  padding-top: 5px;
+  padding-top: 2px;
 }
 
 :where(.tb-blocks__spacer) {
   align-items: center;
+  background: transparent;
+  border: 0;
+  color: var(--tb-piece);
   display: flex;
   gap: 6px;
-  min-height: 24px;
-  padding: 5px 10px 2px;
+  min-height: 16px;
+  padding: 0 8px;
+}
+
+:where(.tb-blocks__spacer:not(.tb-blocks__spacer--slot))::before {
+  content: "── ";
 }
 
 :where(.tb-blocks__spacer--slot) {
-  min-height: 20px;
-  padding: 1px 10px;
+  border: 1px dashed var(--tb-blk-line);
+  margin-right: 1px;
 }
 
 :where(.tb-blocks__bar) {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 2px 4px;
 }
 
 /* the arms of a group */
 :where(.tb-blocks__group > .tb-blocks__bar) {
-  padding: 6px 10px;
+  padding: 3px 8px;
 }
 
 :where(.tb-blocks__bar--end) {
   justify-content: flex-start;
-  padding: 5px 10px;
+  padding: 3px 8px;
 }
 
 /* in a block the bar's parts and the controls share one row, and the buttons go to its end */
@@ -457,75 +480,80 @@
 
 :where(.tb-blocks__end) {
   display: flex;
-  gap: 3px;
+  gap: 2px;
   margin-left: auto;
 }
 
 :where(.tb-blocks__title) {
-  font-family: var(--tb-font-mono);
-  font-size: 1.1em;
+  color: var(--tb-piece);
   font-weight: bold;
   min-width: 2em;
+  text-transform: uppercase;
+}
+
+:where(.tb-blocks__title)::before {
+  content: "> ";
 }
 
 :where(.tb-blocks__name) {
-  font-size: 0.9em;
   opacity: 0.85;
 }
 
 /* the controls on a piece */
-:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button) {
-  background: color-mix(in srgb, var(--tb-piece) 72%, var(--tb-blk-ink));
-  border-color: transparent;
-  border-radius: 999px;
-  color: var(--tb-blk-text);
-  font-size: 0.9em;
-  padding: 0 8px;
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button, .tb-select, .tb-input) {
+  background: transparent;
+  border: 1px solid var(--tb-blk-line);
+  border-radius: 0;
+  color: var(--tb-blk-fg);
+  font-size: 0.95em;
+  margin-right: 1px;
+  padding: 0 5px;
 }
 
-:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button:hover:not(:disabled)) {
-  background: color-mix(in srgb, var(--tb-piece) 55%, var(--tb-blk-ink));
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-select) {
+  background: var(--tb-blk-bg);
+}
+
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button:hover:not(:disabled):not([aria-pressed="true"])) {
+  background: var(--tb-blk-hover);
+  border-color: var(--tb-piece);
+}
+
+/* a button that is on keeps its colors under the pointer */
+:where(.tb-blocks__block, .tb-blocks__group) :where(.tb-button[aria-pressed="true"]:hover) {
+  filter: brightness(1.12);
 }
 
 :where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button:disabled) {
-  color: var(--tb-blk-text);
   opacity: 0.4;
 }
 
-:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-select, .tb-input) {
-  background: var(--tb-blk-field);
-  border-color: transparent;
-  border-radius: 999px;
-  color: var(--tb-blk-ink);
-  font-size: 0.9em;
-  padding: 0 8px;
-}
-
 :where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :focus-visible {
-  outline: 2px solid var(--tb-blk-text);
+  outline: 1px solid var(--tb-blk-focus);
   outline-offset: 1px;
 }
 
-/* NOT is a light pill that fills in when it is on */
+/* NOT fills in red when it is on */
 :where(.tb-blocks__block, .tb-blocks__group) :where(.tb-blocks__not) {
-  font-family: var(--tb-font-mono);
   font-weight: bold;
 }
 
 :where(.tb-blocks__block, .tb-blocks__group) :where(.tb-blocks__not[aria-pressed="true"]) {
-  background: var(--tb-blk-field);
-  color: var(--tb-piece);
+  background: var(--tb-blk-alert);
+  border-color: var(--tb-blk-alert);
+  color: var(--tb-blk-bg);
 }
 
 /* the operator and the menu that adds a block */
 :where(.tb-blocks__operator) {
-  font-family: var(--tb-font-mono);
   font-weight: bold;
+  text-transform: uppercase;
 }
 
 :where(.tb-blocks__spacer--slot .tb-blocks__add) {
   background: transparent;
-  color: var(--tb-muted);
+  border-color: transparent;
+  color: var(--tb-blk-dim);
 }
 
 :where(.tb-blocks__spacer .tb-blocks__add) {
@@ -535,16 +563,14 @@
 :where(.tb-blocks__comment) {
   align-items: flex-start;
   border: 1px dashed var(--tb-tok-comment);
-  border-radius: 6px;
   display: flex;
   gap: 4px;
-  margin-bottom: 1px;
-  padding: 3px 6px;
+  padding: 2px 4px;
 }
 
 :where(.tb-blocks__comment-text) {
-  background: var(--tb-bg);
-  border-color: var(--tb-border);
+  background: var(--tb-blk-bg);
+  border-color: var(--tb-blk-line);
   color: var(--tb-tok-comment);
   field-sizing: content;
   flex: 1;
@@ -554,16 +580,16 @@
 }
 
 :where(.tb-blocks__badge) {
-  background: var(--tb-blk-field);
-  border-radius: 999px;
-  color: var(--tb-error);
+  background: transparent;
+  border: 1px solid var(--tb-blk-alert);
+  color: var(--tb-blk-alert);
   font-size: 0.85em;
   padding: 0 8px;
 }
 
 :where(.tb-blocks__toggles) {
   display: grid;
-  gap: 3px;
+  gap: 2px;
   width: max-content;
 }
 
@@ -572,31 +598,29 @@
 :where(.tb-blocks__toggles--10) { grid-template-columns: repeat(10, auto); }
 :where(.tb-blocks__toggles--12) { grid-template-columns: repeat(12, auto); }
 
-/* a toggle is a light pill that goes dark when it is on */
+/* a toggle is an outline that fills with the block's color when it is on */
 :where(.tb-blocks__block) :where(.tb-blocks__toggle) {
-  background: var(--tb-blk-field);
-  color: var(--tb-blk-ink);
-  min-width: 26px;
-}
-
-:where(.tb-blocks__block) :where(.tb-blocks__toggle:hover:not(:disabled)) {
-  background: color-mix(in srgb, var(--tb-blk-field) 80%, var(--tb-piece));
+  color: var(--tb-blk-dim);
+  min-width: 22px;
+  padding: 0 4px;
 }
 
 :where(.tb-blocks__block) :where(.tb-blocks__toggle[aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--tb-piece) 45%, var(--tb-blk-ink));
-  color: var(--tb-blk-text);
+  background: var(--tb-piece);
+  border-color: var(--tb-piece);
+  color: var(--tb-blk-on);
+  font-weight: bold;
 }
 
 :where(.tb-blocks__fields) {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 2px 4px;
 }
 
 :where(.tb-blocks__number) {
-  width: 56px;
+  width: 48px;
 }
 
 /* ---- query editor ---- */

@@ -25,6 +25,8 @@ export class DescribeBlock {
         return part("weekday", DescribeGroup.ofValues(DescribeRuns.expand(args, 1, 7, true)));
       case TokenType.BLOCK_DM:
         return part("monthday", DescribeGroup.ofValues(DescribeRuns.expand(args, 1, 31, true)));
+      case TokenType.BLOCK_RDM:
+        return part("reverseday", DescribeGroup.ofValues(DescribeRuns.expand(args, 1, 31, true)));
       case TokenType.BLOCK_M:
         return part("month", DescribeGroup.ofValues(DescribeRuns.expand(args, 1, 12, true)));
       case TokenType.BLOCK_Y:

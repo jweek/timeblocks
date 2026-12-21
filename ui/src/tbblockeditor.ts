@@ -15,18 +15,20 @@ import { EditOp } from "./editoperator";
  * neighbors in a group. A group takes in or pushes out the blocks next to it at either end.
  */
 export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
-  private static readonly TYPES: BlockType[] = ["DW", "DM", "M", "Y", "D", "H", "N", "S", "T", "R", "ALL", "NONE"];
+  private static readonly TYPES: BlockType[] = ["DW", "DM", "RDM", "M", "Y", "D", "H", "N", "S", "T", "R", "ALL", "NONE"];
   private static readonly NAMES: Record<BlockType, string> = {
-    DW: "Day of week", DM: "Day of month", M: "Month", Y: "Year", D: "Date", H: "Hour", N: "Minute",
+    DW: "Day of week", DM: "Day of month", RDM: "Reversed DM", M: "Month", Y: "Year", D: "Date", H: "Hour", N: "Minute",
     S: "Second", T: "Time", R: "Repeat", ALL: "All time", NONE: "No time",
   };
   /** the color family of each block type, as a class */
   private static readonly KINDS: Record<BlockType, string> = {
-    DW: "tb-blocks__block--calendar", DM: "tb-blocks__block--calendar", M: "tb-blocks__block--calendar",
+    DW: "tb-blocks__block--calendar", DM: "tb-blocks__block--calendar", RDM: "tb-blocks__block--calendar", M: "tb-blocks__block--calendar",
     Y: "tb-blocks__block--calendar", D: "tb-blocks__block--calendar",
     H: "tb-blocks__block--time", N: "tb-blocks__block--time", S: "tb-blocks__block--time", T: "tb-blocks__block--time",
     R: "tb-blocks__block--repeat", ALL: "tb-blocks__block--constant", NONE: "tb-blocks__block--constant",
   };
+  /** the name in the Add block menu, where it is not the lower case name */
+  private static readonly MENU_NAMES: Partial<Record<BlockType, string>> = { RDM: "reversed DM" };
   private static readonly OPERATORS = [["AND", "AND"], ["OR", "OR"], ["+", "+"], ["-", "-"]];
   private static readonly UNITS = [["Y", "years"], ["M", "months"], ["W", "weeks"], ["D", "days"], ["H", "hours"], ["N", "minutes"], ["S", "seconds"]];
 
@@ -168,7 +170,7 @@ export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
       spacer.append(op);
     }
     const add = this.select(
-      [["", "Add block"], ...TBBlockEditor.TYPES.map((type) => [type, `${type} (${TBBlockEditor.NAMES[type].toLowerCase()})`]), ["comment", "Comment"]],
+      [["", "Add block"], ...TBBlockEditor.TYPES.map((type) => [type, `${type} (${TBBlockEditor.MENU_NAMES[type] ?? TBBlockEditor.NAMES[type].toLowerCase()})`]), ["comment", "Comment"]],
       "",
       (value) => {
         if (value === "comment") { this.tree.addCommentAt(group, at); this.edited(); }

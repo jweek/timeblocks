@@ -32,6 +32,7 @@ class TBBlockBits {
       switch (blockTokenType) {
         case TokenType.BLOCK_DW:
         case TokenType.BLOCK_DM:
+        case TokenType.BLOCK_RDM:
         case TokenType.BLOCK_M:
         case TokenType.BLOCK_H:
         case TokenType.BLOCK_N:
@@ -59,8 +60,9 @@ class TBBlockBits {
         offset = -1;
         break;
       case TokenType.BLOCK_DM:
+      case TokenType.BLOCK_RDM:
         bits = new TBBits(31);
-        rangeTokenType = TokenType.BLOCKARG_DM_RANGE;
+        rangeTokenType = blockTokenType === TokenType.BLOCK_RDM ? TokenType.BLOCKARG_RDM_RANGE : TokenType.BLOCKARG_DM_RANGE;
         endInclusiveFlg = true;
         offset = -1;
         break;

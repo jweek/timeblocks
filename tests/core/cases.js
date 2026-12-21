@@ -134,6 +134,26 @@ const cases = [
   ["N(10)", jan1, 300, 12, "2"],
   months("DM(15)", "0-11"),
   hours("R(1D, 1H, 9)", "9"),
+
+  // reverse day of the month: 1 is the last day
+  month("RDM(1)", "30"),
+  month("RDM(1-7)", "24-30"),
+  month("RDM(31)", "0"),
+  month("RDM(1-31)", "0-30"),
+  month("RDM(30-2)", "0-1,29-30"),
+  month("RDM(5-5)", "26"),
+  month("RDM(1,15)", "16,30"),
+  month("rdm(1)", "30"),
+  month("DW(fri) AND RDM(1-7)", "26"),
+  month("DM(1-7) AND RDM(25-31)", "0-6"),
+  month("NOT RDM(1-7)", "0-23"),
+  ["RDM(1)", [2023, 2, 1], D, 28, "27"],
+  ["RDM(1)", [2024, 2, 1], D, 29, "28"],
+  ["RDM(1-3)", [2024, 2, 1], D, 29, "26-28"],
+  ["RDM(30)", [2023, 2, 1], D, 28, ""],
+  ["RDM(28)", [2023, 2, 1], D, 28, "0"],
+  ["RDM(29)", [2024, 2, 1], D, 29, "0"],
+  ["RDM(1)", [2023, 4, 1], D, 30, "29"],
 ];
 
 // [schedule, expected parse error]
@@ -168,6 +188,10 @@ const errors = [
   ["R(1D, 1H, 2023/1/1, 0)"],
   ["D(15)"],
   ["D(2023)"],
+  ["RDM(0)", 'Reverse days must be greater than 0. row:1, col:5-5 "0"'],
+  ["RDM(32)", 'Reverse days must be 31 or less. row:1, col:5-6 "32"'],
+  ["RDM(x)", 'Reverse days must be numeric. row:1, col:5-5 "X"'],
+  ["RDM(1-32)", 'Reverse days range values must be 31 or less. row:1, col:5-8 "32"'],
   ["R(1D,1H) AND R(1X,1H)", 'Invalid R block interval at row:1, col:16-17 "1X"'],
 ];
 

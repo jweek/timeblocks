@@ -14,7 +14,7 @@ const check = (name, ok, detail = "") => {
   }
 };
 const describe = (q, options) => new TimeBlocks(q).describe(options);
-const isFallback = (text) => /\b(DW|DM|[HNSTDMYR])\(/i.test(text);
+const isFallback = (text) => /\b(DW|RDM|DM|[HNSTDMYR])\(/i.test(text);
 
 const examples = [
   ["DW(mon-fri) AND T(9-17)", "Mon–Fri 9–17"],
@@ -63,6 +63,23 @@ const examples = [
   ["M(nov) AND DW(thu) AND DM(22-28)", "4th Thu in Nov"],
   ["M(nov) AND DW(thu) AND DM(25-31)", "last Thu in Nov"],
   ["DW(thu, fri) AND DM(22-28)", "Thu, Fri days 22–28"],
+  ["RDM(1)", "last day"],
+  ["RDM(2)", "2nd last day"],
+  ["RDM(3)", "3rd last day"],
+  ["RDM(11)", "11th last day"],
+  ["RDM(21)", "21st last day"],
+  ["RDM(1-3)", "last 3 days"],
+  ["RDM(2-4)", "2nd last to 4th last day"],
+  ["RDM(1,3)", "last day, 3rd last day"],
+  ["DW(fri) AND RDM(1-7)", "last Fri"],
+  ["DW(fri) AND RDM(8-14)", "2nd last Fri"],
+  ["DW(fri) AND RDM(15-21)", "3rd last Fri"],
+  ["DW(fri) AND RDM(22-28)", "4th last Fri"],
+  ["M(nov) AND DW(thu) AND RDM(1-7)", "last Thu in Nov"],
+  ["DW(fri) AND RDM(1-3)", "Fri last 3 days"],
+  ["DW(thu, fri) AND RDM(1-7)", "Thu, Fri last 7 days"],
+  ["DM(1-7) AND RDM(1-7)", "days 1–7 last 7 days"],
+  ["DW(fri) AND DM(1-7) AND RDM(1-7)", "Fri days 1–7 last 7 days"],
   ["DW(mon-fri) AND M(jan) AND Y(2023) AND T(9-17)", "Mon–Fri in Jan 2023 9–17"],
   ["T(9-17) AND DW(1-5)", "Mon–Fri 9–17"],
   ["R(2W, 1D, 2023/1/2)", "every 2 weeks for 1 day from 2023-01-02"],

@@ -1,6 +1,6 @@
 {
   "name": "timeblocks-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Controls for TimeBlocks schedules: scrubber, calendar, block editor and query editor",
   "main": "./dist/timeblocks-ui.js",
   "types": "./dist/types/index.d.ts",
@@ -25,7 +25,9 @@
       "types": "./dist/types/index_query.d.ts",
       "default": "./dist/timeblocks-ui-query.js"
     },
-    "./css": "./dist/timeblocks-ui.css"
+    "./css": "./dist/timeblocks-ui.css",
+    "./css/corporate": "./dist/timeblocks-ui-corporate.css",
+    "./css/playground": "./dist/timeblocks-ui-playground.css"
   },
   "files": [
     "dist/"
@@ -37,7 +39,7 @@
   "author": "Jason Week",
   "license": "MIT",
   "peerDependencies": {
-    "timeblocks": "^1"
+    "timeblocks": "^1.1.0"
   },
   "devDependencies": {
     "copy-webpack-plugin": "^11.0.0",

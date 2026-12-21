@@ -227,6 +227,10 @@ const date = (s) => new Date(s);
   eq("the comment is shown above its block", div.querySelector(".tb-blocks__comment-text").value, "office hours");
   eq("the comment is before the block in the page", div.querySelector(".tb-blocks__operand").lastChild.classList.contains("tb-blocks__block"), true);
   eq("no edit, same text", editor.getSchedule(), "DW(mon-fri) AND H(9-17) // office hours");
+  {
+    const menu = [...div.querySelector(".tb-blocks__spacer .tb-blocks__add").options].map((o) => o.textContent);
+    eq("RDM follows DM in the Add block menu", menu.slice(menu.indexOf("DM (day of month)"), menu.indexOf("DM (day of month)") + 2).join(), "DM (day of month),RDM (reversed DM)");
+  }
   const op = div.querySelector(".tb-blocks__operator");
   change(op, "OR");
   eq("an edit lays the schedule out", editor.getSchedule(), "DW(mon-fri)\n// office hours\nOR H(9-17)");

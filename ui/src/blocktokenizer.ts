@@ -14,7 +14,7 @@ export class BlockTokenizer {
     [/^-/, () => ({ kind: "op" })],
     [/^\(/, () => ({ kind: "(" })],
     [/^\)/, () => ({ kind: ")" })],
-    [/^(DW|DM|Y|M|H|N|T|S|D|R)[ \t]*\(([^)\n]*)\)/i,
+    [/^(DW|RDM|DM|Y|M|H|N|T|S|D|R)[ \t]*\(([^)\n]*)\)/i,
       (m) => ({ kind: "block", type: m[1].toUpperCase() as BlockType, args: m[2].trim() })],
   ];
 

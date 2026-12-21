@@ -19,6 +19,7 @@ export class TBTokenWriter {
       switch (argToken.type) {
         case TokenType.BLOCKARG_DW_RANGE:
         case TokenType.BLOCKARG_DM_RANGE:
+        case TokenType.BLOCKARG_RDM_RANGE:
         case TokenType.BLOCKARG_H_RANGE:
         case TokenType.BLOCKARG_Y_RANGE:
         case TokenType.BLOCKARG_M_RANGE:
@@ -194,6 +195,7 @@ export class TBTokenWriter {
           break;
         case TokenType.BLOCK_DW:
         case TokenType.BLOCK_DM:
+        case TokenType.BLOCK_RDM:
         case TokenType.BLOCK_M:
         case TokenType.BLOCK_Y:
         case TokenType.BLOCK_H:

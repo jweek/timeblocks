@@ -57,6 +57,7 @@ export class Token {
         retval.bitOffset = 6;
         break;
       case TokenType.BLOCK_DM:
+      case TokenType.BLOCK_RDM:
         retval.tickInterval = TBInterval.D;
         retval.tickPeriod = TBInterval.D * 31;
         retval.bitOffset = -1;

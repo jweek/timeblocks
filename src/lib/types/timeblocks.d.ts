@@ -20,6 +20,7 @@ type TimeBlockType =
   | "Y"
   | "DW"
   | "DM"
+  | "RDM"
   | "M"
   | "H"
   | "N"

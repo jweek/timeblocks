@@ -8,6 +8,7 @@ export class EditBlock extends EditNode {
   static readonly TOGGLES: Partial<Record<BlockType, EditToggle>> = {
     DW: { min: 1, size: 7, inclusive: true, columns: 7, names: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
     DM: { min: 1, size: 31, inclusive: true, columns: 7 },
+    RDM: { min: 1, size: 31, inclusive: true, columns: 7 },
     M: { min: 1, size: 12, inclusive: true, columns: 6, names: ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"] },
     H: { min: 0, size: 24, inclusive: false, columns: 12 },
     N: { min: 0, size: 60, inclusive: false, columns: 10 },
@@ -21,7 +22,7 @@ export class EditBlock extends EditNode {
   };
 
   readonly type: BlockType;
-  /** the toggles that are on, as values (DW, DM, M, H, N, S) */
+  /** the toggles that are on, as values (DW, DM, RDM, M, H, N, S) */
   values: number[] = [];
   /** the text of a Y block */
   text: string = "";

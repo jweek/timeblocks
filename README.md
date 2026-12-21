@@ -143,6 +143,7 @@ A schedule that does not parse throws a `TBParseError`, with `row`, `colStart` a
 | `NONE`         | Default. No days/times. |                                              |
 | `DW(1-7)`      | Day of the week.        | 1=Mon to 7=Sun                               |
 | `DM(1-31)`     | Day of the month.       | 1-31                                         |
+| `RDM(1-31)`    | Reverse day of the month. | 1=last day to 31                           |
 | `M(1-12)`      | Month of the year.      | 1=Jan to 12=Dec                              |
 | `Y(2023)`      | Year.                   | YYYY                                         |
 | `H(0-24)`      | Hour of the day.        | 0-23                                         |
@@ -264,8 +265,11 @@ DW(1-5) AND Y(2023) - M(7)
 DW(1-5) AND T(9-17) - D(12/25) - D(1/1)
 
 //Thanksgiving, the fourth Thursday of November. The nth weekday of a
-//month always falls in the same days: 1-7, 8-14, 15-21, 22-28, and 25-31 for the last.
+//month always falls in the same days: 1-7, 8-14, 15-21 and 22-28.
 M(nov) AND DW(thu) AND DM(22-28)
+
+//The last Friday of every month. RDM counts days back from the month's last.
+DW(fri) AND RDM(1-7)
 
 //Mon and Wed, or Fri, 13:00-14:00. Parentheses.
 (DW(1,3) OR DW(5)) AND T(13-14)

@@ -40,7 +40,7 @@ function results(text) {
 let seed = 1;
 const random = (n) => (seed = (seed * 48271) % 2147483647) % n;
 const pick = (list) => list[random(list.length)];
-const blocks = ["ALL", "NONE", "DW(1)", "DW(fri-tue)", "DM(28-2, 15)", "M(jan, mar-may)", "H(22-2)", "H(9-17, 20)",
+const blocks = ["ALL", "NONE", "DW(1)", "DW(fri-tue)", "DM(28-2, 15)", "RDM(1-7, 15)", "RDM(30-2)", "M(jan, mar-may)", "H(22-2)", "H(9-17, 20)",
   "N(0-30)", "S(5, 58-2)", "Y(2023)", "D(3/5-3/7)", "D(12/30-1/2)", "T(9-10:30)", "R(3D, 1D, 2023/1/1, 4)"];
 function expression(depth, list = blocks) {
   const unary = () => {
@@ -102,7 +102,7 @@ for (const text of ignored) {
 
 // 2. every edit gives the schedule its tree describes. Blocks that are exact for a day tick, so
 // that NOT is the opposite of a tick and the tree can be evaluated bit by bit
-const dayBlocks = ["ALL", "NONE", "DW(1)", "DW(fri-tue)", "DW(3, 5)", "DM(28-2, 15)", "DM(1-10)", "M(jan, mar-may)", "M(6-9)", "D(3/5-3/7)", "D(12/30-1/2)", "Y(2023)"];
+const dayBlocks = ["ALL", "NONE", "DW(1)", "DW(fri-tue)", "DW(3, 5)", "DM(28-2, 15)", "DM(1-10)", "RDM(1-7)", "M(jan, mar-may)", "M(6-9)", "D(3/5-3/7)", "D(12/30-1/2)", "Y(2023)"];
 const dayBits = (text) => {
   const bits = new TimeBlocks(text, { timeZone: "UTC" }).getRangeData(new Date(Date.UTC(2023, 0, 1)), 86400, 800).bits;
   return Array.from({ length: 800 }, (_, i) => bits.get(i) === 1 || bits.get(i) === true);

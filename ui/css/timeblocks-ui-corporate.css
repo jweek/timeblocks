@@ -1,0 +1,267 @@
+/*
+ * TimeBlocks UI, corporate look for the block editor.
+ *
+ * Flat rows with a thin border and a colored left edge, no tabs, one color for every kind of block.
+ *
+ * Load it after timeblocks-ui.css, then put data-tb-look="corporate" on any ancestor of the
+ * block editor, <html> included. Without the attribute nothing changes. Light and dark follow
+ * data-theme, and prefers-color-scheme without it, as timeblocks-ui.css does.
+ *
+ * It sets variables and fonts for the block editor only (.tb-blocks), so the other controls keep
+ * their own. Without the attribute the default look is used. Its colors are all in the variable rules, so a page can change them with a later
+ * rule such as
+ *     [data-tb-look="corporate"] .tb-blocks { --tb-blk-group: #c2336f; }
+ * It restyles the classes of the block editor that timeblocks-ui.css documents.
+ */
+
+[data-tb-look="corporate"] .tb-blocks {
+  --tb-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tb-font-size: 13px;
+  --tb-blk-calendar: #2f6db5;
+  --tb-blk-time: #2f6db5;
+  --tb-blk-repeat: #2f6db5;
+  --tb-blk-constant: #2f6db5;
+  --tb-blk-group: #b8620c;
+  --tb-blk-operator: #5b6470;
+  --tb-blk-on: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-tb-look="corporate"] .tb-blocks {
+    --tb-blk-calendar: #6ea6e8;
+    --tb-blk-time: #6ea6e8;
+    --tb-blk-repeat: #6ea6e8;
+    --tb-blk-constant: #6ea6e8;
+    --tb-blk-group: #e0963f;
+    --tb-blk-operator: #9aa3ae;
+    --tb-blk-on: #0b1220;
+  }
+
+  [data-theme="light"] [data-tb-look="corporate"] .tb-blocks,
+  [data-tb-look="corporate"][data-theme="light"] .tb-blocks {
+    --tb-blk-calendar: #2f6db5;
+    --tb-blk-time: #2f6db5;
+    --tb-blk-repeat: #2f6db5;
+    --tb-blk-constant: #2f6db5;
+    --tb-blk-group: #b8620c;
+    --tb-blk-operator: #5b6470;
+    --tb-blk-on: #ffffff;
+  }
+}
+
+[data-theme="dark"] [data-tb-look="corporate"] .tb-blocks,
+[data-tb-look="corporate"][data-theme="dark"] .tb-blocks {
+  --tb-blk-calendar: #6ea6e8;
+  --tb-blk-time: #6ea6e8;
+  --tb-blk-repeat: #6ea6e8;
+  --tb-blk-constant: #6ea6e8;
+  --tb-blk-group: #e0963f;
+  --tb-blk-operator: #9aa3ae;
+  --tb-blk-on: #0b1220;
+}
+
+/* the pieces */
+[data-tb-look="corporate"] .tb-blocks__block,
+[data-tb-look="corporate"] .tb-blocks__group,
+[data-tb-look="corporate"] .tb-blocks__spacer {
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-border);
+  border-left: 4px solid var(--tb-piece);
+  border-radius: 3px;
+  color: var(--tb-text);
+}
+
+[data-tb-look="corporate"] .tb-blocks__block::after,
+[data-tb-look="corporate"] .tb-blocks__group::after,
+[data-tb-look="corporate"] .tb-blocks__spacer::after {
+  display: none;
+}
+
+[data-tb-look="corporate"] .tb-blocks__spacer {
+  background: transparent;
+  border-color: transparent;
+  color: var(--tb-muted);
+  min-height: 22px;
+  padding: 2px 10px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__spacer--slot {
+  border: 1px dashed var(--tb-border);
+  border-left: 4px solid var(--tb-border);
+}
+
+[data-tb-look="corporate"] .tb-blocks__group {
+  background: var(--tb-bg);
+}
+
+[data-tb-look="corporate"] .tb-blocks__group > .tb-blocks__items {
+  background: var(--tb-bg);
+  border-top: 1px solid var(--tb-border);
+  margin: 0;
+  padding: 6px 8px 8px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__title {
+  color: var(--tb-piece);
+  font-size: 1em;
+}
+
+[data-tb-look="corporate"] .tb-blocks__operator {
+  color: var(--tb-muted);
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* the controls on a piece */
+[data-tb-look="corporate"] .tb-blocks__block .tb-button,
+[data-tb-look="corporate"] .tb-blocks__group .tb-button,
+[data-tb-look="corporate"] .tb-blocks__spacer .tb-button,
+[data-tb-look="corporate"] .tb-blocks__block .tb-select,
+[data-tb-look="corporate"] .tb-blocks__group .tb-select,
+[data-tb-look="corporate"] .tb-blocks__spacer .tb-select,
+[data-tb-look="corporate"] .tb-blocks__block .tb-input,
+[data-tb-look="corporate"] .tb-blocks__group .tb-input {
+  background: var(--tb-bg);
+  border: 1px solid var(--tb-border);
+  border-radius: 3px;
+  color: var(--tb-text);
+  font-size: 0.95em;
+}
+
+[data-tb-look="corporate"] .tb-blocks__block .tb-button:hover:not(:disabled):not([aria-pressed="true"]),
+[data-tb-look="corporate"] .tb-blocks__group .tb-button:hover:not(:disabled):not([aria-pressed="true"]),
+[data-tb-look="corporate"] .tb-blocks__spacer .tb-button:hover:not(:disabled):not([aria-pressed="true"]) {
+  background: var(--tb-hover);
+}
+
+/* a button that is on keeps its colors under the pointer */
+[data-tb-look="corporate"] .tb-blocks__block .tb-button[aria-pressed="true"]:hover,
+[data-tb-look="corporate"] .tb-blocks__group .tb-button[aria-pressed="true"]:hover {
+  filter: brightness(1.12);
+}
+
+[data-tb-look="corporate"] .tb-blocks__block .tb-blocks__toggle {
+  background: var(--tb-bg);
+  color: var(--tb-text);
+}
+
+[data-tb-look="corporate"] .tb-blocks__block .tb-blocks__toggle[aria-pressed="true"] {
+  background: var(--tb-piece);
+  border-color: var(--tb-piece);
+  color: var(--tb-blk-on);
+}
+
+[data-tb-look="corporate"] .tb-blocks__block .tb-blocks__not[aria-pressed="true"],
+[data-tb-look="corporate"] .tb-blocks__group .tb-blocks__not[aria-pressed="true"] {
+  background: var(--tb-error);
+  border-color: var(--tb-error);
+  color: var(--tb-blk-on);
+}
+
+[data-tb-look="corporate"] .tb-blocks__block :focus-visible,
+[data-tb-look="corporate"] .tb-blocks__group :focus-visible,
+[data-tb-look="corporate"] .tb-blocks__spacer :focus-visible {
+  outline: 2px solid var(--tb-focus);
+}
+
+[data-tb-look="corporate"] .tb-blocks__spacer--slot .tb-blocks__add {
+  background: transparent;
+  border-color: transparent;
+  color: var(--tb-muted);
+}
+
+[data-tb-look="corporate"] .tb-blocks__badge {
+  background: var(--tb-bg);
+  border: 1px solid var(--tb-error);
+  border-radius: 3px;
+}
+
+/* what the default look adds and this one does not */
+[data-tb-look="corporate"] .tb-blocks {
+  background: transparent;
+  color: inherit;
+  font: var(--tb-font-size) / 1.4 var(--tb-font);
+  padding: 0;
+}
+
+[data-tb-look="corporate"] .tb-blocks__block {
+  gap: 4px 8px;
+  margin-right: 0;
+  padding: 6px 10px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__group,
+[data-tb-look="corporate"] .tb-blocks__spacer--slot {
+  margin-right: 0;
+}
+
+[data-tb-look="corporate"] .tb-blocks__group > .tb-blocks__items {
+  border-left: 0;
+}
+
+[data-tb-look="corporate"] .tb-blocks__group > .tb-blocks__bar {
+  padding: 6px 10px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__bar--end {
+  padding: 5px 10px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__operand {
+  padding-top: 5px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__title::before,
+[data-tb-look="corporate"] .tb-blocks__spacer::before {
+  content: none;
+}
+
+[data-tb-look="corporate"] .tb-blocks__title {
+  font-family: var(--tb-font-mono);
+  font-weight: bold;
+  text-transform: none;
+}
+
+[data-tb-look="corporate"] .tb-blocks__bar,
+[data-tb-look="corporate"] .tb-blocks__fields {
+  gap: 4px 6px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__end,
+[data-tb-look="corporate"] .tb-blocks__toggles {
+  gap: 3px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__number {
+  width: 56px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__comment {
+  border-radius: 3px;
+  margin-bottom: 1px;
+  padding: 3px 6px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__block .tb-button,
+[data-tb-look="corporate"] .tb-blocks__group .tb-button,
+[data-tb-look="corporate"] .tb-blocks__spacer .tb-button,
+[data-tb-look="corporate"] .tb-blocks__block .tb-select,
+[data-tb-look="corporate"] .tb-blocks__group .tb-select,
+[data-tb-look="corporate"] .tb-blocks__spacer .tb-select,
+[data-tb-look="corporate"] .tb-blocks__block .tb-input,
+[data-tb-look="corporate"] .tb-blocks__group .tb-input {
+  margin-right: 0;
+  padding: 0 8px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__block .tb-blocks__toggle {
+  min-width: 26px;
+  padding: 0 8px;
+}
+
+[data-tb-look="corporate"] .tb-blocks__comment-text {
+  background: var(--tb-bg);
+  border-color: var(--tb-border);
+}

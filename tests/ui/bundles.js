@@ -25,7 +25,11 @@ for (const [file, names] of Object.entries(wanted)) {
   const exported = require(path.join(dist, file));
   for (const name of names) check(typeof exported[name] === "function", `${file} does not export ${name}`);
 }
-check(fs.existsSync(path.join(dist, "timeblocks-ui.css")), "timeblocks-ui.css is not in dist");
+for (const name of ["timeblocks-ui", "timeblocks-ui-corporate", "timeblocks-ui-playground"]) {
+  check(fs.existsSync(path.join(dist, name + ".css")), `${name}.css is not in dist`);
+}
+const exportsMap = JSON.parse(fs.readFileSync(path.join(__dirname, "../../ui/package.json"), "utf8")).exports;
+check(exportsMap["./css/corporate"] === "./dist/timeblocks-ui-corporate.css" && exportsMap["./css/playground"] === "./dist/timeblocks-ui-playground.css", "the look stylesheets are not exported");
 const types = fs.readdirSync(path.join(dist, "types"));
 check(types.includes("index.d.ts") && types.includes("index_scrubber.d.ts"), "the type files are not in dist/types");
 console.log(`bundles: ${checked} checks, ${failed} failed`);

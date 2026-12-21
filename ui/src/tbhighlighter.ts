@@ -14,7 +14,7 @@ export class TBHighlighter {
     ["time", /\d{1,2}:\d{2}(?::\d{2})?/y],
     ["unit", new RegExp(`\\d+\\s*(?:${TBHighlighter.UNITS})(?![A-Za-z])`, "iy")],
     ["number", /\d+/y],
-    ["block", /(?:DW|DM|[YMHNSTDR])(?=\s*\()|(?:ALL|NONE)(?![A-Za-z0-9_])/iy],
+    ["block", /(?:DW|RDM|DM|[YMHNSTDR])(?=\s*\()|(?:ALL|NONE)(?![A-Za-z0-9_])/iy],
     ["operator", /(?:AND|OR|NOT)(?![A-Za-z0-9_])|&&|\|\||!|\+/iy],
     ["alias", new RegExp(`(?:${TBHighlighter.NAMES})(?![A-Za-z])`, "iy")],
     ["separator", /[,()]/y],

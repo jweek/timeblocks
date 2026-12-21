@@ -1,0 +1,390 @@
+/*
+ * TimeBlocks UI, playground look for the block editor.
+ *
+ * Pieces of a stack that snap together, like a visual programming toy. Each block is filled with the
+ * color of its kind and a tab hangs from its bottom edge into the block below. A group is a C shape
+ * around the stack it holds. Fields are light pills and the buttons are shaded pills.
+ *
+ * Load it after timeblocks-ui.css, then put data-tb-look="playground" on any ancestor of the
+ * block editor, <html> included. Without the attribute the default look is used.
+ * Light and dark follow data-theme, and prefers-color-scheme without it, as timeblocks-ui.css does.
+ *
+ * It sets variables for the block editor only (.tb-blocks), so the other controls keep their own.
+ * Its colors are all in the variable rules, so a page can change them with a later rule such as
+ *     [data-tb-look="playground"] .tb-blocks { --tb-blk-group: #c2336f; }
+ * It restyles the classes of the block editor that timeblocks-ui.css documents.
+ *
+ *   --tb-blk-slot      empty slots                       #e3e7ed   #2a3038
+ *   --tb-blk-field     fields and toggles on a block     #f3f5f8   #e6e9ed
+ *   --tb-blk-ink       text in those fields              #1b1f24   #14171b
+ */
+
+[data-tb-look="playground"] .tb-blocks {
+  --tb-blk-calendar: #3b6bc9;
+  --tb-blk-time: #7e4bc0;
+  --tb-blk-repeat: #23805a;
+  --tb-blk-constant: #667281;
+  --tb-blk-group: #b8620c;
+  --tb-blk-operator: #c2336f;
+  --tb-blk-slot: #e3e7ed;
+  --tb-blk-on: #ffffff;
+  --tb-blk-field: #f3f5f8;
+  --tb-blk-ink: #1b1f24;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-tb-look="playground"] .tb-blocks {
+    --tb-blk-calendar: #3a62a8;
+    --tb-blk-time: #7048ab;
+    --tb-blk-repeat: #217352;
+    --tb-blk-constant: #5a6573;
+    --tb-blk-group: #a85a10;
+    --tb-blk-operator: #aa2f62;
+    --tb-blk-slot: #2a3038;
+    --tb-blk-on: #ffffff;
+    --tb-blk-field: #e6e9ed;
+    --tb-blk-ink: #14171b;
+  }
+
+  [data-theme="light"] [data-tb-look="playground"] .tb-blocks,
+  [data-tb-look="playground"][data-theme="light"] .tb-blocks {
+    --tb-blk-calendar: #3b6bc9;
+    --tb-blk-time: #7e4bc0;
+    --tb-blk-repeat: #23805a;
+    --tb-blk-constant: #667281;
+    --tb-blk-group: #b8620c;
+    --tb-blk-operator: #c2336f;
+    --tb-blk-slot: #e3e7ed;
+    --tb-blk-on: #ffffff;
+    --tb-blk-field: #f3f5f8;
+    --tb-blk-ink: #1b1f24;
+  }
+}
+
+[data-theme="dark"] [data-tb-look="playground"] .tb-blocks,
+[data-tb-look="playground"][data-theme="dark"] .tb-blocks {
+  --tb-blk-calendar: #3a62a8;
+  --tb-blk-time: #7048ab;
+  --tb-blk-repeat: #217352;
+  --tb-blk-constant: #5a6573;
+  --tb-blk-group: #a85a10;
+  --tb-blk-operator: #aa2f62;
+  --tb-blk-slot: #2a3038;
+  --tb-blk-on: #ffffff;
+  --tb-blk-field: #e6e9ed;
+  --tb-blk-ink: #14171b;
+}
+
+/* the editor sits on the page */
+[data-tb-look="playground"] .tb-blocks {
+  background: transparent;
+  color: inherit;
+  font: var(--tb-font-size) / 1.4 var(--tb-font);
+  padding: 0;
+}
+
+[data-tb-look="playground"] .tb-blocks__block,
+[data-tb-look="playground"] .tb-blocks__group,
+[data-tb-look="playground"] .tb-blocks__spacer {
+  background: var(--tb-piece);
+  border-radius: 6px;
+  color: var(--tb-blk-on);
+  position: relative;
+}
+
+/* the tab that fits into the piece below */
+
+[data-tb-look="playground"] .tb-blocks__block::after,
+[data-tb-look="playground"] .tb-blocks__group::after,
+[data-tb-look="playground"] .tb-blocks__spacer:not(.tb-blocks__spacer--last)::after {
+  background: var(--tb-piece);
+  border-radius: 0 0 5px 5px;
+  bottom: -5px;
+  content: "";
+  height: 5px;
+  left: 16px;
+  position: absolute;
+  width: 20px;
+  z-index: 2;
+}
+
+[data-tb-look="playground"] .tb-blocks__spacer--slot { --tb-piece: var(--tb-blk-slot); color: var(--tb-muted); }
+
+[data-tb-look="playground"] .tb-blocks__block {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 10px;
+}
+
+[data-tb-look="playground"] .tb-blocks__group {
+  padding: 0;
+}
+
+/* the stack inside a group sits in the hollow of the C, to the right of the spine */
+
+[data-tb-look="playground"] .tb-blocks__group > .tb-blocks__items {
+  background: color-mix(in srgb, var(--tb-blk-group) 16%, var(--tb-bg));
+  margin: 0 0 0 18px;
+  padding: 4px 8px 8px;
+}
+
+[data-tb-look="playground"] .tb-blocks__body {
+  max-width: 100%;
+  min-width: min(100%, 26em);
+  width: fit-content;
+}
+
+[data-tb-look="playground"] .tb-blocks__operand {
+  padding-top: 5px;
+}
+
+[data-tb-look="playground"] .tb-blocks__spacer {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-height: 24px;
+  padding: 5px 10px 2px;
+}
+
+[data-tb-look="playground"] .tb-blocks__spacer--slot {
+  min-height: 20px;
+  padding: 1px 10px;
+}
+
+[data-tb-look="playground"] .tb-blocks__bar {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+/* the arms of a group */
+
+[data-tb-look="playground"] .tb-blocks__group > .tb-blocks__bar {
+  padding: 6px 10px;
+}
+
+[data-tb-look="playground"] .tb-blocks__bar--end {
+  justify-content: flex-start;
+  padding: 5px 10px;
+}
+
+/* in a block the bar's parts and the controls share one row, and the buttons go to its end */
+
+[data-tb-look="playground"] .tb-blocks__block > .tb-blocks__bar {
+  display: contents;
+}
+
+[data-tb-look="playground"] .tb-blocks__block > .tb-blocks__bar > .tb-blocks__end {
+  order: 9;
+}
+
+[data-tb-look="playground"] .tb-blocks__end {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+[data-tb-look="playground"] .tb-blocks__title {
+  font-family: var(--tb-font-mono);
+  font-size: 1.1em;
+  font-weight: bold;
+  min-width: 2em;
+}
+
+[data-tb-look="playground"] .tb-blocks__name {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+/* the controls on a piece */
+
+[data-tb-look="playground"] .tb-blocks__block .tb-button,
+[data-tb-look="playground"] .tb-blocks__group .tb-button,
+[data-tb-look="playground"] .tb-blocks__spacer .tb-button {
+  background: color-mix(in srgb, var(--tb-piece) 72%, var(--tb-blk-ink));
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--tb-blk-on);
+  font-size: 0.9em;
+  padding: 0 8px;
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-button:hover:not(:disabled),
+[data-tb-look="playground"] .tb-blocks__group .tb-button:hover:not(:disabled),
+[data-tb-look="playground"] .tb-blocks__spacer .tb-button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tb-piece) 55%, var(--tb-blk-ink));
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-button:disabled,
+[data-tb-look="playground"] .tb-blocks__group .tb-button:disabled,
+[data-tb-look="playground"] .tb-blocks__spacer .tb-button:disabled {
+  color: var(--tb-blk-on);
+  opacity: 0.4;
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-select,
+[data-tb-look="playground"] .tb-blocks__block .tb-input,
+[data-tb-look="playground"] .tb-blocks__group .tb-select,
+[data-tb-look="playground"] .tb-blocks__group .tb-input,
+[data-tb-look="playground"] .tb-blocks__spacer .tb-select,
+[data-tb-look="playground"] .tb-blocks__spacer .tb-input {
+  background: var(--tb-blk-field);
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--tb-blk-ink);
+  font-size: 0.9em;
+  padding: 0 8px;
+}
+
+[data-tb-look="playground"] .tb-blocks__block :focus-visible,
+[data-tb-look="playground"] .tb-blocks__group :focus-visible,
+[data-tb-look="playground"] .tb-blocks__spacer :focus-visible {
+  outline: 2px solid var(--tb-blk-on);
+  outline-offset: 1px;
+}
+
+/* NOT is a light pill that fills in when it is on */
+
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__not,
+[data-tb-look="playground"] .tb-blocks__group .tb-blocks__not {
+  font-family: var(--tb-font-mono);
+  font-weight: bold;
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__not[aria-pressed="true"],
+[data-tb-look="playground"] .tb-blocks__group .tb-blocks__not[aria-pressed="true"] {
+  background: var(--tb-blk-field);
+  color: var(--tb-piece);
+}
+
+/* the operator and the menu that adds a block */
+
+[data-tb-look="playground"] .tb-blocks__operator {
+  font-family: var(--tb-font-mono);
+  font-weight: bold;
+}
+
+[data-tb-look="playground"] .tb-blocks__spacer--slot .tb-blocks__add {
+  background: transparent;
+  color: var(--tb-muted);
+}
+
+[data-tb-look="playground"] .tb-blocks__spacer .tb-blocks__add {
+  font-size: 0.85em;
+}
+
+[data-tb-look="playground"] .tb-blocks__comment {
+  align-items: flex-start;
+  border: 1px dashed var(--tb-tok-comment);
+  border-radius: 6px;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1px;
+  padding: 3px 6px;
+}
+
+[data-tb-look="playground"] .tb-blocks__comment-text {
+  background: var(--tb-bg);
+  border-color: var(--tb-border);
+  color: var(--tb-tok-comment);
+  field-sizing: content;
+  flex: 1;
+  font-family: var(--tb-font-mono);
+  min-width: 0;
+  resize: vertical;
+}
+
+[data-tb-look="playground"] .tb-blocks__badge {
+  background: var(--tb-blk-field);
+  border-radius: 999px;
+  color: var(--tb-error);
+  font-size: 0.85em;
+  padding: 0 8px;
+}
+
+[data-tb-look="playground"] .tb-blocks__toggles {
+  display: grid;
+  gap: 3px;
+  width: max-content;
+}
+
+[data-tb-look="playground"] .tb-blocks__toggles--6 { grid-template-columns: repeat(6, auto); }
+
+[data-tb-look="playground"] .tb-blocks__toggles--7 { grid-template-columns: repeat(7, auto); }
+
+[data-tb-look="playground"] .tb-blocks__toggles--10 { grid-template-columns: repeat(10, auto); }
+
+[data-tb-look="playground"] .tb-blocks__toggles--12 { grid-template-columns: repeat(12, auto); }
+
+/* a toggle is a light pill that goes dark when it is on */
+
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__toggle {
+  background: var(--tb-blk-field);
+  color: var(--tb-blk-ink);
+  min-width: 26px;
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__toggle:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tb-blk-field) 80%, var(--tb-piece));
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__toggle[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tb-piece) 45%, var(--tb-blk-ink));
+  color: var(--tb-blk-on);
+}
+
+[data-tb-look="playground"] .tb-blocks__fields {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+[data-tb-look="playground"] .tb-blocks__number {
+  width: 56px;
+}
+
+/* what the default look adds and this one does not */
+[data-tb-look="playground"] .tb-blocks__block,
+[data-tb-look="playground"] .tb-blocks__group,
+[data-tb-look="playground"] .tb-blocks__spacer {
+  border: 0;
+  margin-right: 0;
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-button,
+[data-tb-look="playground"] .tb-blocks__group .tb-button,
+[data-tb-look="playground"] .tb-blocks__spacer .tb-button,
+[data-tb-look="playground"] .tb-blocks__block .tb-select,
+[data-tb-look="playground"] .tb-blocks__group .tb-select,
+[data-tb-look="playground"] .tb-blocks__spacer .tb-select,
+[data-tb-look="playground"] .tb-blocks__block .tb-input,
+[data-tb-look="playground"] .tb-blocks__group .tb-input {
+  margin-right: 0;
+}
+
+[data-tb-look="playground"] .tb-blocks__group > .tb-blocks__items {
+  border-left: 0;
+}
+
+[data-tb-look="playground"] .tb-blocks__title::before,
+[data-tb-look="playground"] .tb-blocks__spacer::before {
+  content: none;
+}
+
+[data-tb-look="playground"] .tb-blocks__title,
+[data-tb-look="playground"] .tb-blocks__operator {
+  text-transform: none;
+}
+
+[data-tb-look="playground"] .tb-blocks__title {
+  color: inherit;
+}
+
+[data-tb-look="playground"] .tb-blocks__comment-text {
+  background: var(--tb-bg);
+  border-color: var(--tb-border);
+}

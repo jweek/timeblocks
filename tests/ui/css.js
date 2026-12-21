@@ -73,5 +73,32 @@ for (const [file, text] of code) {
   check(!/\bstyle\s*=\s*["'`]|setAttribute\(\s*["']style["']|\.style\.cssText|\.style\s*=\s*|innerHTML\s*=[^;]*style/.test(text), `${file} writes a style attribute`);
   check(!/#[0-9a-fA-F]{6}\b|rgba?\(/.test(text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")) || file === "tbscrubber.ts", `${file} holds a color literal`);
 }
+// the looks: optional files that restyle the block editor under data-tb-look="<name>"
+for (const name of ["corporate", "playground"]) {
+  const file = `timeblocks-ui-${name}.css`;
+  const look = fs.readFileSync(path.join(__dirname, "../../ui/css", file), "utf8").replace(/\r\n/g, "\n");
+  const lookHeader = look.slice(0, look.indexOf("*/") + 2);
+  const lookBody = look.slice(lookHeader.length);
+  check(lookHeader.includes(`data-tb-look="${name}"`), `${file} does not document its attribute`);
+  check(/Light and dark follow/.test(lookHeader), `${file} does not say how light and dark work`);
+  // every selector starts at the attribute, so nothing changes without it
+  const selectors = lookBody.replace(/\/\*[\s\S]*?\*\//g, "").replace(/@media[^{]*\{/g, "").replace(/\{[^{}]*\}/g, "|").split("|").map((s) => s.trim()).filter(Boolean);
+  for (const selector of selectors.flatMap((s) => s.split(","))) {
+    check(selector.includes(`[data-tb-look="${name}"]`), `${file}: the selector "${selector.trim()}" does not start at the attribute`);
+  }
+  // the classes are ones timeblocks-ui.css documents
+  for (const m of new Set([...lookBody.matchAll(/\.(tb-[a-z0-9_-]*[a-z0-9])/g)].map((m) => m[1]))) {
+    check(new RegExp("(?<![\\w-])" + m + "(?![\\w-])").test(header), `${file}: class ${m} is not documented in timeblocks-ui.css`);
+  }
+  // colors only in the variable rules: a rule that holds nothing but custom properties
+  const withoutVariableRules = lookBody.replace(/\{\s*(--[\w-]+:[^;{}]+;\s*)+\}/g, "{}");
+  check(!/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i.test(withoutVariableRules), `${file}: a color literal is outside the variable rules`);
+  check(!/\b(white|black|red|green|blue|gray|grey|yellow|orange|purple)\b\s*[;}]/.test(withoutVariableRules), `${file}: a named color is outside the variable rules`);
+  check(/prefers-color-scheme: dark/.test(look) && /data-theme="dark"/.test(look) && /data-theme="light"/.test(look), `${file}: light and dark are not both defined`);
+  // every variable it sets is one timeblocks-ui.css defines
+  for (const m of new Set([...lookBody.matchAll(/(--tb-[a-z0-9-]*[a-z0-9]):/g)].map((m) => m[1]))) {
+    check(new RegExp(m + ":").test(body) || new RegExp(m + "\\s").test(lookHeader), `${file}: ${m} is neither a variable of timeblocks-ui.css nor documented in its own header`);
+  }
+}
 console.log(`stylesheet: ${checked} checks, ${failed} failed`);
 process.exit(failed ? 1 : 0);

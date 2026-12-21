@@ -30,6 +30,8 @@ module.exports = {
       patterns: [
         { from: path.join(libraryDist, "tb-worker.js"), to: "tb-worker.js" },
         { from: path.join(uiDist, "timeblocks-ui.css"), to: "timeblocks-ui.css" },
+        { from: path.join(uiDist, "timeblocks-ui-corporate.css"), to: "timeblocks-ui-corporate.css" },
+        { from: path.join(uiDist, "timeblocks-ui-playground.css"), to: "timeblocks-ui-playground.css" },
         { from: "shared/examples.css", to: "examples.css" },
       ],
     }),

@@ -335,7 +335,7 @@ export class TBTokenizer {
     if (tokObj.char === "(") {
       //check for blocks
       if (
-        ["Y", "DW", "DM", "M", "H", "N", "T", "S", "D", "R"].includes(
+        ["Y", "DW", "DM", "RDM", "M", "H", "N", "T", "S", "D", "R"].includes(
           tokObj.prevReadStr
         )
       ) {
@@ -659,29 +659,32 @@ export class TBTokenizer {
             );
             break;
           case "DM":
+          case "RDM": {
+            const days = blockTokenType === "RDM" ? "Reverse days" : "Days";
             if (!TBDateText.isNumeric(range[0]) || !TBDateText.isNumeric(range[1])) {
               throw new Error(
-                `Days must be numeric. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${range[0]}"`
+                `${days} must be numeric. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${range[0]}"`
               );
             }
             if (parseInt(range[0]) < 1) {
               throw new Error(
-                `Days must be greater than 0. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${range[0]}"`
+                `${days} must be greater than 0. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${range[0]}"`
               );
             }
             if (parseInt(range[1]) > 31) {
               throw new Error(
-                `Day range values must be 31 or less. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${range[1]}"`
+                `${days} range values must be 31 or less. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${range[1]}"`
               );
             }
             argTokens.push(
               new Token(
-                TokenType.BLOCKARG_DM_RANGE,
+                blockTokenType === "RDM" ? TokenType.BLOCKARG_RDM_RANGE : TokenType.BLOCKARG_DM_RANGE,
                 new TokenDataBlockArgRange({ lhs: range[0], rhs: range[1] }),
                 tokenPos
               )
             );
             break;
+          }
           case "H":
             if (!TBDateText.isNumeric(range[0]) || !TBDateText.isNumeric(range[1])) {
               throw new Error(
@@ -899,19 +902,21 @@ export class TBTokenizer {
             );
             break;
           case "DM":
+          case "RDM": {
+            const days = blockTokenType === "RDM" ? "Reverse days" : "Days";
             if (!TBDateText.isNumeric(arg)) {
               throw new Error(
-                `Days must be numeric. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${arg}"`
+                `${days} must be numeric. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${arg}"`
               );
             }
             if (parseInt(arg) < 1) {
               throw new Error(
-                `Days must be greater than 0. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${arg}"`
+                `${days} must be greater than 0. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${arg}"`
               );
             }
             if (parseInt(arg) > 31) {
               throw new Error(
-                `Days must be 31 or less. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${arg}"`
+                `${days} must be 31 or less. row:${tokenPos.row}, col:${tokenPos.colStart}-${tokenPos.colEnd} "${arg}"`
               );
             }
             argTokenType = TokenType.BLOCKARG_INT;
@@ -919,6 +924,7 @@ export class TBTokenizer {
               new Token(argTokenType, new TokenDataBlockArg(arg), tokenPos)
             );
             break;
+          }
           case "M":
             if (!TBDateText.isNumeric(arg)) {
               throw new Error(

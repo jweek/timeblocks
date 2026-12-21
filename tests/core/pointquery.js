@@ -44,6 +44,7 @@ const leaf = () =>
       return `T(${random(24)}:${m}-${random(24)}:${(m + 1 + random(59)) % 60})`;
     },
     () => `DW(${1 + random(7)})`,
+    () => `RDM(${1 + random(31)}-${1 + random(31)})`,
     () => `R(${1 + random(4)}H, 1H, ${random(24)}:00)`,
     () => `H(2) AND N(${random(60)})`,
     () => `H(1) AND S(${random(60)})`,

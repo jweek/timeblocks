@@ -29,5 +29,5 @@ module.exports = {
   resolve: { extensions: [".ts", ".js"] },
   optimization: { minimize: false },
   performance: { hints: false },
-  plugins: [new CopyWebpackPlugin({ patterns: [{ from: "css/timeblocks-ui.css", to: "timeblocks-ui.css" }] })],
+  plugins: [new CopyWebpackPlugin({ patterns: ["timeblocks-ui", "timeblocks-ui-corporate", "timeblocks-ui-playground"].map((name) => ({ from: `css/${name}.css`, to: `${name}.css` })) })],
 };
