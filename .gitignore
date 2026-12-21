@@ -1,0 +1,41 @@
+# Dependency directories
+node_modules/
+
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# node-waf configuration
+.lock-wscript
+
+# Dependency directories
+node_modules/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# dotenv environment variable files
+*.env
+.env
+
+# build directories (general)
+/dist
+
+# IDE - VSCode
+.vscode
+
+.DS_Store
+
+
+# UI package build
+/ui/dist/
+/examples/dist/

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>TimeBlocks: Worker</title>
+    <link rel="stylesheet" href="timeblocks-ui.css" />
+    <link rel="stylesheet" href="examples.css" />
+  </head>
+  <body>
+    <p><a href="index.html">All examples</a></p>
+    <h1>Worker</h1>
+    <textarea id="schedule">DW(sat, sun) OR H(0-6)</textarea>
+    <div id="error"></div>
+    <p>
+      <label>Start <input id="date" type="date" value="2023-01-01" /></label>
+      <label>Tick size
+        <select id="tick">
+          <option value="60">Minute</option>
+          <option value="3600" selected>Hour</option>
+          <option value="86400">Day</option>
+        </select>
+      </label>
+      <label>Tick count <input id="count" type="number" min="1" max="1000" value="48" /></label>
+    </p>
+    <h2>Validate</h2>
+    <pre id="tree"></pre>
+    <h2>Query</h2>
+    <pre id="bits" style="white-space: pre-wrap; word-break: break-all"></pre>
+  </body>
+</html>

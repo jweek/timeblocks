@@ -1,0 +1,22 @@
+{
+  "name": "timeblocks-examples",
+  "private": true,
+  "scripts": {
+    "build:lib": "node build-library.js && node ../ui/build.js",
+    "start": "npm run build:lib && webpack serve",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "timeblocks": "file:..",
+    "timeblocks-ui": "file:../ui"
+  },
+  "devDependencies": {
+    "copy-webpack-plugin": "^14.0.0",
+    "html-webpack-plugin": "^5.6.8",
+    "ts-loader": "^9.4.4",
+    "typescript": "^5.2.2",
+    "webpack": "^5.88.2",
+    "webpack-cli": "^5.1.4",
+    "webpack-dev-server": "^6.4.0"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "timeblocks-ui",
+  "version": "0.1.0",
+  "description": "Controls for TimeBlocks schedules: scrubber, calendar, block editor and query editor",
+  "main": "./dist/timeblocks-ui.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/timeblocks-ui.js"
+    },
+    "./scrubber": {
+      "types": "./dist/types/index_scrubber.d.ts",
+      "default": "./dist/timeblocks-ui-scrubber.js"
+    },
+    "./calendar": {
+      "types": "./dist/types/index_calendar.d.ts",
+      "default": "./dist/timeblocks-ui-calendar.js"
+    },
+    "./blocks": {
+      "types": "./dist/types/index_blocks.d.ts",
+      "default": "./dist/timeblocks-ui-blocks.js"
+    },
+    "./query": {
+      "types": "./dist/types/index_query.d.ts",
+      "default": "./dist/timeblocks-ui-query.js"
+    },
+    "./css": "./dist/timeblocks-ui.css"
+  },
+  "files": [
+    "dist/"
+  ],
+  "scripts": {
+    "build": "node build.js",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "author": "Jason Week",
+  "license": "MIT",
+  "peerDependencies": {
+    "timeblocks": "^1"
+  },
+  "devDependencies": {
+    "copy-webpack-plugin": "^11.0.0",
+    "dts-bundle-generator": "^9.5.1",
+    "timeblocks": "file:..",
+    "ts-loader": "^9.4.4",
+    "typescript": "^5.2.2",
+    "webpack": "^5.88.2",
+    "webpack-cli": "^5.1.4"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jweek/timeblocks.git",
+    "directory": "ui"
+  },
+  "bugs": {
+    "url": "https://github.com/jweek/timeblocks/issues"
+  },
+  "homepage": "https://timeblocks.org",
+  "keywords": [
+    "schedule",
+    "calendar",
+    "scrubber",
+    "editor",
+    "timeblocks"
+  ]
+}

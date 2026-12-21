@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>TimeBlocks Web Worker Test</title>
+  </head>
+  <body>
+    <h1>TimeBlocks Web Worker Test</h1>
+    <script type="module">
+      // onLoad
+      document.addEventListener("DOMContentLoaded", async function () {
+        let msgr = new TBWorkerMessenger(new Worker("tb-worker.js"));
+        let response = await msgr.validateSchedule("DW(mon-fri) OR DM(10-20)");
+        if (response.success) {
+          console.log("SUCCESS:", response.result);
+        } else {
+          console.log("FAILED:", response);
+        }
+        response = await msgr.getRangeData(
+          new Date("2021-01-01").getTime(),
+          1534,
+          60 * 60 * 24,
+          "DW(mon-fri) OR DM(10-20)"
+        );
+        if (response.success) {
+          console.log("SUCCESS:", response.result.rangeData.toString());
+        } else {
+          console.log("FAILED:", response.error);
+        }
+      });
+    </script>
+  </body>
+</html>

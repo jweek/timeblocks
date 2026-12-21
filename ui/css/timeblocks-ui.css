@@ -1,0 +1,696 @@
+/*
+ * timeblocks-ui.css: the styling of every TimeBlocks control.
+ *
+ * INCLUDE
+ *   <link rel="stylesheet" href="timeblocks-ui.css">
+ *   or, from npm: import "timeblocks-ui/css";
+ *
+ * COLORS
+ *   Every color is a custom property that starts with --tb-. To change one, redeclare it in your
+ *   own rule AFTER this file. On :root it changes every control, on any other element it changes
+ *   the controls inside that element:
+ *
+ *     :root { --tb-accent: #c2185b; --tb-active: #00796b; }
+ *     .sidebar { --tb-font-size: 12px; }
+ *
+ *   The rules in this file have no specificity, so any rule of yours wins, in either order.
+ *   Colors only ever live in the three variable rules below. The scrubber's canvas reads the
+ *   same variables, and draws again when they or the theme change.
+ *
+ * LIGHT AND DARK
+ *   Light is the default. Dark follows the preferred color scheme of the visitor. To force a mode,
+ *   put data-theme="light" or data-theme="dark" on any ancestor of the controls, <html> included.
+ *
+ * CUSTOM PROPERTIES                    light      dark
+ *   --tb-bg            page and canvas background       #ffffff   #14171b
+ *   --tb-surface       panels, headers, buttons          #f5f6f8   #1d2127
+ *   --tb-border        borders of fields and tables      #cfd3da   #3a414b
+ *   --tb-grid          grid lines of the scrubber        #cfd3da   #3a414b
+ *   --tb-text          text                              #1b1f24   #e6e9ed
+ *   --tb-muted         secondary text, notes             #5b6470   #9aa3ae
+ *   --tb-error         error messages                    #b00020   #ff6b81
+ *   --tb-accent        pressed buttons                   #2e5aac   #6c9bf0
+ *   --tb-accent-text   text on the accent                #ffffff   #0b1220
+ *   --tb-focus         the focus outline                 #1a73e8   #8ab4f8
+ *   --tb-hover         a button under the pointer        #e8ecf3   #272d35
+ *   --tb-disabled      text of a disabled button         #9aa1ab   #6a727d
+ *   --tb-active        a cell where the schedule is on   #2e7d32   #4caf50
+ *   --tb-active-text   text on an active cell            #ffffff   #0b1b0c
+ *   --tb-inactive      a cell where it is off            #eceff3   #22272e
+ *   --tb-masked        a dimmed cell, drawn half clear   #5b6470   #9aa3ae
+ *   --tb-sched-<type>  a calendar schedule of that type  none: uses --tb-active
+ *   --tb-scroll-track  the scrubber's scroll bar         #dde1e7   #2b313a
+ *   --tb-scroll-handle the scrubber's scroll handle      #8b94a1   #6a727d
+ *   --tb-footer-bg     the scrubber's footer             #5b6470   #2b313a
+ *   --tb-footer-text   text in the footer                #ffffff   #e6e9ed
+ *   --tb-tok-comment   highlighted comment               #5a7a5a   #7fa87f
+ *   --tb-tok-date      highlighted date                  #0a64a4   #6cb6e8
+ *   --tb-tok-time      highlighted time                  #7a3fa0   #c49ae6
+ *   --tb-tok-unit      highlighted unit such as 2W       #a0560a   #e6a45c
+ *   --tb-tok-number    highlighted number                #a0560a   #e6a45c
+ *   --tb-tok-alias     highlighted month or weekday      #0a7a6a   #5cd0bc
+ *   --tb-tok-block     highlighted block such as DW      #2e5aac   #8ab4f8
+ *   --tb-tok-operator  highlighted AND, OR, NOT, + and - #b02a60   #f58ab0
+ *   --tb-tok-separator highlighted commas and brackets   #5b6470   #9aa3ae
+ *   --tb-blk-calendar  block editor: DW DM M Y D blocks   #3b6bc9   #3a62a8
+ *   --tb-blk-time      block editor: H N S T blocks       #7e4bc0   #7048ab
+ *   --tb-blk-repeat    block editor: R blocks             #23805a   #217352
+ *   --tb-blk-constant  block editor: ALL and NONE         #667281   #5a6573
+ *   --tb-blk-group     block editor: groups               #b8620c   #a85a10
+ *   --tb-blk-operator  block editor: operators            #c2336f   #aa2f62
+ *   --tb-blk-slot      block editor: empty slots          #e3e7ed   #2a3038
+ *   --tb-blk-text      text on a block                    #ffffff   #ffffff
+ *   --tb-blk-field     fields and toggles on a block      #f3f5f8   #e6e9ed
+ *   --tb-blk-ink       text in those fields               #1b1f24   #14171b
+ *   --tb-font          font family of the controls
+ *   --tb-font-mono     font family of the schedule text
+ *   --tb-font-size     font size
+ *   --tb-radius        corner radius
+ *   --tb-gap           space between parts
+ *
+ * CLASSES
+ *   shared      tb-button tb-select tb-input
+ *   scrubber    tb-scrubber tb-scrubber__canvas
+ *   calendar    tb-calendar tb-calendar__header tb-calendar__title tb-calendar__table
+ *               tb-calendar__week tb-calendar__day tb-calendar__cell tb-calendar__cell--on
+ *               tb-calendar__cell--blank
+ *   blocks      tb-blocks tb-blocks__error tb-blocks__items tb-blocks__spacer tb-blocks__group
+ *               tb-blocks__block tb-blocks__bar tb-blocks__bar--end tb-blocks__title
+ *               tb-blocks__end tb-blocks__badge tb-blocks__comment tb-blocks__comment-text tb-blocks__fields
+ *               tb-blocks__number tb-blocks__toggles tb-blocks__toggle tb-blocks__toggles--6
+ *               tb-blocks__toggles--7 tb-blocks__toggles--10 tb-blocks__toggles--12
+ *               tb-blocks__operator tb-blocks__not tb-blocks__add tb-blocks__name tb-blocks__operand
+ *               tb-blocks__body
+ *               tb-blocks__spacer--slot tb-blocks__spacer--last tb-blocks__block--calendar
+ *               tb-blocks__block--time tb-blocks__block--repeat tb-blocks__block--constant
+ *   query       tb-query tb-query__controls tb-query__field tb-query__preview tb-query__tabs
+ *               tb-query__editor tb-query__highlight tb-query__input tb-query__error tb-query__preview-error
+ *               tb-query__description
+ *   highlight   tb-tok-comment tb-tok-date tb-tok-time tb-tok-unit tb-tok-number tb-tok-alias
+ *               tb-tok-block tb-tok-operator tb-tok-separator
+ *
+ * HOOKS (present on the elements, no default style; use them in your own rules)
+ *   calendar    tb-calendar__body tb-calendar__previous tb-calendar__today tb-calendar__next
+ *               tb-calendar__view tb-calendar__year tb-calendar__month tb-calendar__hour
+ *   blocks      tb-blocks__join
+ *               tb-blocks__expand tb-blocks__contract tb-blocks__move
+ *               tb-blocks__remove tb-blocks__add-comment
+ *   query       tb-query__tab tb-query__text tb-query__blocks
+ *
+ * STATE
+ *   Controls use aria-pressed, aria-selected, aria-invalid, disabled and hidden, not classes.
+ */
+
+:where(:root),
+:where([data-theme="light"]) {
+  --tb-bg: #ffffff;
+  --tb-surface: #f5f6f8;
+  --tb-border: #cfd3da;
+  --tb-grid: #cfd3da;
+  --tb-text: #1b1f24;
+  --tb-muted: #5b6470;
+  --tb-error: #b00020;
+  --tb-accent: #2e5aac;
+  --tb-accent-text: #ffffff;
+  --tb-focus: #1a73e8;
+  --tb-hover: #e8ecf3;
+  --tb-disabled: #9aa1ab;
+  --tb-active: #2e7d32;
+  --tb-active-text: #ffffff;
+  --tb-inactive: #eceff3;
+  --tb-masked: #5b6470;
+  --tb-scroll-track: #dde1e7;
+  --tb-scroll-handle: #8b94a1;
+  --tb-footer-bg: #5b6470;
+  --tb-footer-text: #ffffff;
+  --tb-tok-comment: #5a7a5a;
+  --tb-tok-date: #0a64a4;
+  --tb-tok-time: #7a3fa0;
+  --tb-tok-unit: #a0560a;
+  --tb-tok-number: #a0560a;
+  --tb-tok-alias: #0a7a6a;
+  --tb-tok-block: #2e5aac;
+  --tb-tok-operator: #b02a60;
+  --tb-tok-separator: #5b6470;
+  --tb-blk-calendar: #3b6bc9;
+  --tb-blk-time: #7e4bc0;
+  --tb-blk-repeat: #23805a;
+  --tb-blk-constant: #667281;
+  --tb-blk-group: #b8620c;
+  --tb-blk-operator: #c2336f;
+  --tb-blk-slot: #e3e7ed;
+  --tb-blk-text: #ffffff;
+  --tb-blk-field: #f3f5f8;
+  --tb-blk-ink: #1b1f24;
+  --tb-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --tb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tb-font-size: 14px;
+  --tb-radius: 4px;
+  --tb-gap: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :where(:root:not([data-theme="light"])) {
+    --tb-bg: #14171b;
+    --tb-surface: #1d2127;
+    --tb-border: #3a414b;
+    --tb-grid: #3a414b;
+    --tb-text: #e6e9ed;
+    --tb-muted: #9aa3ae;
+    --tb-error: #ff6b81;
+    --tb-accent: #6c9bf0;
+    --tb-accent-text: #0b1220;
+    --tb-focus: #8ab4f8;
+    --tb-hover: #272d35;
+    --tb-disabled: #6a727d;
+    --tb-active: #4caf50;
+    --tb-active-text: #0b1b0c;
+    --tb-inactive: #22272e;
+    --tb-masked: #9aa3ae;
+    --tb-scroll-track: #2b313a;
+    --tb-scroll-handle: #6a727d;
+    --tb-footer-bg: #2b313a;
+    --tb-footer-text: #e6e9ed;
+    --tb-tok-comment: #7fa87f;
+    --tb-tok-date: #6cb6e8;
+    --tb-tok-time: #c49ae6;
+    --tb-tok-unit: #e6a45c;
+    --tb-tok-number: #e6a45c;
+    --tb-tok-alias: #5cd0bc;
+    --tb-tok-block: #8ab4f8;
+    --tb-tok-operator: #f58ab0;
+    --tb-tok-separator: #9aa3ae;
+    --tb-blk-calendar: #3a62a8;
+    --tb-blk-time: #7048ab;
+    --tb-blk-repeat: #217352;
+    --tb-blk-constant: #5a6573;
+    --tb-blk-group: #a85a10;
+    --tb-blk-operator: #aa2f62;
+    --tb-blk-slot: #2a3038;
+    --tb-blk-text: #ffffff;
+    --tb-blk-field: #e6e9ed;
+    --tb-blk-ink: #14171b;
+  }
+}
+
+:where([data-theme="dark"]) {
+  --tb-bg: #14171b;
+  --tb-surface: #1d2127;
+  --tb-border: #3a414b;
+  --tb-grid: #3a414b;
+  --tb-text: #e6e9ed;
+  --tb-muted: #9aa3ae;
+  --tb-error: #ff6b81;
+  --tb-accent: #6c9bf0;
+  --tb-accent-text: #0b1220;
+  --tb-focus: #8ab4f8;
+  --tb-hover: #272d35;
+  --tb-disabled: #6a727d;
+  --tb-active: #4caf50;
+  --tb-active-text: #0b1b0c;
+  --tb-inactive: #22272e;
+  --tb-masked: #9aa3ae;
+  --tb-scroll-track: #2b313a;
+  --tb-scroll-handle: #6a727d;
+  --tb-footer-bg: #2b313a;
+  --tb-footer-text: #e6e9ed;
+  --tb-tok-comment: #7fa87f;
+  --tb-tok-date: #6cb6e8;
+  --tb-tok-time: #c49ae6;
+  --tb-tok-unit: #e6a45c;
+  --tb-tok-number: #e6a45c;
+  --tb-tok-alias: #5cd0bc;
+  --tb-tok-block: #8ab4f8;
+  --tb-tok-operator: #f58ab0;
+  --tb-tok-separator: #9aa3ae;
+  --tb-blk-calendar: #3a62a8;
+  --tb-blk-time: #7048ab;
+  --tb-blk-repeat: #217352;
+  --tb-blk-constant: #5a6573;
+  --tb-blk-group: #a85a10;
+  --tb-blk-operator: #aa2f62;
+  --tb-blk-slot: #2a3038;
+  --tb-blk-text: #ffffff;
+  --tb-blk-field: #e6e9ed;
+  --tb-blk-ink: #14171b;
+}
+
+/* ---- shared ---- */
+
+:where(.tb-scrubber, .tb-calendar, .tb-blocks, .tb-query) {
+  box-sizing: border-box;
+  color: var(--tb-text);
+  font: var(--tb-font-size) / 1.4 var(--tb-font);
+}
+
+:where(.tb-scrubber, .tb-calendar, .tb-blocks, .tb-query) *,
+:where(.tb-scrubber, .tb-calendar, .tb-blocks, .tb-query) *::before,
+:where(.tb-scrubber, .tb-calendar, .tb-blocks, .tb-query) *::after {
+  box-sizing: inherit;
+}
+
+:where(.tb-button, .tb-select, .tb-input) {
+  background: var(--tb-surface);
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius);
+  color: var(--tb-text);
+  font: inherit;
+  padding: 3px 8px;
+}
+
+:where(.tb-button) {
+  cursor: pointer;
+}
+
+:where(.tb-button:hover:not(:disabled)) {
+  background: var(--tb-hover);
+}
+
+:where(.tb-button[aria-pressed="true"]) {
+  background: var(--tb-accent);
+  border-color: var(--tb-accent);
+  color: var(--tb-accent-text);
+}
+
+:where(.tb-button:disabled, .tb-select:disabled, .tb-input:disabled) {
+  color: var(--tb-disabled);
+  cursor: default;
+}
+
+:where(.tb-button, .tb-select, .tb-input, .tb-query__input):focus-visible {
+  outline: 2px solid var(--tb-focus);
+  outline-offset: 1px;
+}
+
+/* ---- scrubber ---- */
+
+:where(.tb-scrubber) {
+  background: var(--tb-bg);
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius);
+  overflow: hidden;
+}
+
+:where(.tb-scrubber__canvas) {
+  display: block;
+  touch-action: none;
+  width: 100%;
+}
+
+/* ---- calendar ---- */
+
+:where(.tb-calendar__header) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tb-gap);
+  margin-bottom: var(--tb-gap);
+}
+
+:where(.tb-calendar__title) {
+  flex: 1;
+  font-weight: bold;
+  text-align: center;
+}
+
+:where(.tb-calendar__table) {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+
+:where(.tb-calendar__cell) {
+  border: 1px solid var(--tb-border);
+  font-weight: normal;
+  height: 2em;
+  padding: 2px 4px;
+  text-align: center;
+}
+
+:where(th.tb-calendar__cell) {
+  background: var(--tb-surface);
+  font-weight: bold;
+}
+
+:where(.tb-calendar__cell--on) {
+  color: var(--tb-active-text);
+}
+
+:where(.tb-calendar__cell--blank) {
+  background: var(--tb-inactive);
+}
+
+:where(.tb-calendar__week, .tb-calendar__day) th:first-child {
+  width: 6em;
+}
+
+/* ---- block editor ---- */
+
+/*
+ * The blocks are pieces of a stack that snap together. Each piece takes its color from
+ * --tb-piece, and a tab of that color hangs from its bottom edge into the piece below. A group
+ * is a C shape: an arm on top, a spine on the left, an arm at the bottom, and the stack it holds
+ * inside. Fields are light pills on the pieces, and the buttons are shaded pills.
+ */
+
+:where(.tb-blocks__error, .tb-query__error, .tb-query__preview-error) {
+  color: var(--tb-error);
+  min-height: 1.4em;
+  white-space: pre-wrap;
+}
+
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) {
+  background: var(--tb-piece);
+  border-radius: 6px;
+  color: var(--tb-blk-text);
+  position: relative;
+}
+
+/* the tab that fits into the piece below */
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer:not(.tb-blocks__spacer--last))::after {
+  background: var(--tb-piece);
+  border-radius: 0 0 5px 5px;
+  bottom: -5px;
+  content: "";
+  height: 5px;
+  left: 16px;
+  position: absolute;
+  width: 20px;
+  z-index: 2;
+}
+
+:where(.tb-blocks__block--calendar) { --tb-piece: var(--tb-blk-calendar); }
+:where(.tb-blocks__block--time) { --tb-piece: var(--tb-blk-time); }
+:where(.tb-blocks__block--repeat) { --tb-piece: var(--tb-blk-repeat); }
+:where(.tb-blocks__block--constant) { --tb-piece: var(--tb-blk-constant); }
+:where(.tb-blocks__group) { --tb-piece: var(--tb-blk-group); }
+:where(.tb-blocks__spacer) { --tb-piece: var(--tb-blk-operator); }
+:where(.tb-blocks__spacer--slot) { --tb-piece: var(--tb-blk-slot); color: var(--tb-muted); }
+
+:where(.tb-blocks__block) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 6px 10px;
+}
+
+:where(.tb-blocks__group) {
+  padding: 0;
+}
+
+/* the stack inside a group sits in the hollow of the C, to the right of the spine */
+:where(.tb-blocks__group > .tb-blocks__items) {
+  background: color-mix(in srgb, var(--tb-blk-group) 16%, var(--tb-bg));
+  margin: 0 0 0 18px;
+  padding: 4px 8px 8px;
+}
+
+:where(.tb-blocks__body) {
+  max-width: 100%;
+  min-width: min(100%, 26em);
+  width: fit-content;
+}
+
+:where(.tb-blocks__operand) {
+  padding-top: 5px;
+}
+
+:where(.tb-blocks__spacer) {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  min-height: 24px;
+  padding: 5px 10px 2px;
+}
+
+:where(.tb-blocks__spacer--slot) {
+  min-height: 20px;
+  padding: 1px 10px;
+}
+
+:where(.tb-blocks__bar) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+/* the arms of a group */
+:where(.tb-blocks__group > .tb-blocks__bar) {
+  padding: 6px 10px;
+}
+
+:where(.tb-blocks__bar--end) {
+  justify-content: flex-start;
+  padding: 5px 10px;
+}
+
+/* in a block the bar's parts and the controls share one row, and the buttons go to its end */
+:where(.tb-blocks__block > .tb-blocks__bar) {
+  display: contents;
+}
+
+:where(.tb-blocks__block > .tb-blocks__bar > .tb-blocks__end) {
+  order: 9;
+}
+
+:where(.tb-blocks__end) {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
+}
+
+:where(.tb-blocks__title) {
+  font-family: var(--tb-font-mono);
+  font-size: 1.1em;
+  font-weight: bold;
+  min-width: 2em;
+}
+
+:where(.tb-blocks__name) {
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+
+/* the controls on a piece */
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button) {
+  background: color-mix(in srgb, var(--tb-piece) 72%, var(--tb-blk-ink));
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--tb-blk-text);
+  font-size: 0.9em;
+  padding: 0 8px;
+}
+
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button:hover:not(:disabled)) {
+  background: color-mix(in srgb, var(--tb-piece) 55%, var(--tb-blk-ink));
+}
+
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-button:disabled) {
+  color: var(--tb-blk-text);
+  opacity: 0.4;
+}
+
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :where(.tb-select, .tb-input) {
+  background: var(--tb-blk-field);
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--tb-blk-ink);
+  font-size: 0.9em;
+  padding: 0 8px;
+}
+
+:where(.tb-blocks__block, .tb-blocks__group, .tb-blocks__spacer) :focus-visible {
+  outline: 2px solid var(--tb-blk-text);
+  outline-offset: 1px;
+}
+
+/* NOT is a light pill that fills in when it is on */
+:where(.tb-blocks__block, .tb-blocks__group) :where(.tb-blocks__not) {
+  font-family: var(--tb-font-mono);
+  font-weight: bold;
+}
+
+:where(.tb-blocks__block, .tb-blocks__group) :where(.tb-blocks__not[aria-pressed="true"]) {
+  background: var(--tb-blk-field);
+  color: var(--tb-piece);
+}
+
+/* the operator and the menu that adds a block */
+:where(.tb-blocks__operator) {
+  font-family: var(--tb-font-mono);
+  font-weight: bold;
+}
+
+:where(.tb-blocks__spacer--slot .tb-blocks__add) {
+  background: transparent;
+  color: var(--tb-muted);
+}
+
+:where(.tb-blocks__spacer .tb-blocks__add) {
+  font-size: 0.85em;
+}
+
+:where(.tb-blocks__comment) {
+  align-items: flex-start;
+  border: 1px dashed var(--tb-tok-comment);
+  border-radius: 6px;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1px;
+  padding: 3px 6px;
+}
+
+:where(.tb-blocks__comment-text) {
+  background: var(--tb-bg);
+  border-color: var(--tb-border);
+  color: var(--tb-tok-comment);
+  field-sizing: content;
+  flex: 1;
+  font-family: var(--tb-font-mono);
+  min-width: 0;
+  resize: vertical;
+}
+
+:where(.tb-blocks__badge) {
+  background: var(--tb-blk-field);
+  border-radius: 999px;
+  color: var(--tb-error);
+  font-size: 0.85em;
+  padding: 0 8px;
+}
+
+:where(.tb-blocks__toggles) {
+  display: grid;
+  gap: 3px;
+  width: max-content;
+}
+
+:where(.tb-blocks__toggles--6) { grid-template-columns: repeat(6, auto); }
+:where(.tb-blocks__toggles--7) { grid-template-columns: repeat(7, auto); }
+:where(.tb-blocks__toggles--10) { grid-template-columns: repeat(10, auto); }
+:where(.tb-blocks__toggles--12) { grid-template-columns: repeat(12, auto); }
+
+/* a toggle is a light pill that goes dark when it is on */
+:where(.tb-blocks__block) :where(.tb-blocks__toggle) {
+  background: var(--tb-blk-field);
+  color: var(--tb-blk-ink);
+  min-width: 26px;
+}
+
+:where(.tb-blocks__block) :where(.tb-blocks__toggle:hover:not(:disabled)) {
+  background: color-mix(in srgb, var(--tb-blk-field) 80%, var(--tb-piece));
+}
+
+:where(.tb-blocks__block) :where(.tb-blocks__toggle[aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--tb-piece) 45%, var(--tb-blk-ink));
+  color: var(--tb-blk-text);
+}
+
+:where(.tb-blocks__fields) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+:where(.tb-blocks__number) {
+  width: 56px;
+}
+
+/* ---- query editor ---- */
+
+:where(.tb-query__controls) {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tb-gap);
+  margin-bottom: var(--tb-gap);
+}
+
+:where(.tb-query__field) {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+}
+
+:where(.tb-query__preview) {
+  margin-bottom: var(--tb-gap);
+}
+
+:where(.tb-query__tabs) {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--tb-gap);
+}
+
+:where(.tb-query__description) {
+  color: var(--tb-muted);
+  margin-left: var(--tb-gap);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:where(.tb-query__editor) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 7em;
+  width: 100%;
+}
+
+:where(.tb-query__highlight, .tb-query__input) {
+  border: 1px solid var(--tb-border);
+  border-radius: var(--tb-radius);
+  box-sizing: border-box;
+  font: var(--tb-font-size) / 1.4 var(--tb-font-mono);
+  grid-area: 1 / 1;
+  margin: 0;
+  min-height: 7em;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 6px;
+  tab-size: 2;
+  white-space: pre-wrap;
+  width: 100%;
+}
+
+/* The highlighted text sets the height of the editor and the text field is stretched over it. Neither
+   scrolls, so there is no scroll bar to change the width of one and not the other, and the lines wrap
+   the same in both. */
+:where(.tb-query__highlight) {
+  background: var(--tb-bg);
+  color: var(--tb-text);
+  pointer-events: none;
+}
+
+:where(.tb-query__input) {
+  align-self: stretch;
+  background: transparent;
+  caret-color: var(--tb-text);
+  color: transparent;
+  height: auto;
+  resize: none;
+}
+
+:where(.tb-query__input)::selection {
+  background: var(--tb-hover);
+}
+
+:where(.tb-tok-comment) { color: var(--tb-tok-comment); font-style: italic; }
+:where(.tb-tok-date) { color: var(--tb-tok-date); }
+:where(.tb-tok-time) { color: var(--tb-tok-time); }
+:where(.tb-tok-unit) { color: var(--tb-tok-unit); }
+:where(.tb-tok-number) { color: var(--tb-tok-number); }
+:where(.tb-tok-alias) { color: var(--tb-tok-alias); }
+:where(.tb-tok-block) { color: var(--tb-tok-block); font-weight: bold; }
+:where(.tb-tok-operator) { color: var(--tb-tok-operator); font-weight: bold; }
+:where(.tb-tok-separator) { color: var(--tb-tok-separator); }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.tb-scrubber, .tb-calendar, .tb-blocks, .tb-query) * {
+    animation: none;
+    transition: none;
+  }
+}

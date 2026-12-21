@@ -1,0 +1,5 @@
+body { background: var(--tb-bg); color: var(--tb-text); font-family: var(--tb-font); margin: 20px; }
+a { color: var(--tb-accent); }
+#schedule, .page-textarea { width: 100%; max-width: 600px; height: 90px; font-family: var(--tb-font-mono); }
+label { margin-right: 12px; }
+#error { color: var(--tb-error); min-height: 1.4em; white-space: pre-wrap; }
