@@ -10,6 +10,8 @@ export interface TBPreview {
   duration: string | number;
   /** what one column covers: TBInterval.HOUR, DAY, WEEK, MONTH or YEAR. The ticks in it are stacked. Without it every cell is a column */
   columnInterval?: number;
+  /** for the text of a tb file with several queries: "rows" (default) gives each its own row, "composite" blends them in one row, "selected" shows the active query alone */
+  view?: "composite" | "rows" | "selected";
   /** show fields for the start date, the tick size, the duration and the column interval above the scrubber */
   controls?: boolean;
 }

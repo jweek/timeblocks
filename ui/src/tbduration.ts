@@ -4,7 +4,7 @@ import { TBError, TBZone } from "timeblocks";
  * A length of time written as terms, such as "1W + 1D" or "1Y + 1M - 3D". Years and months count
  * on the calendar of a zone, the other units on its wall clock.
  */
-export class TBSpan {
+export class TBDuration {
   private static readonly UNITS: Record<string, string> = {
     Y: "years", YEAR: "years", YEARS: "years", M: "months", MONTH: "months", MONTHS: "months",
     W: "weeks", WEEK: "weeks", WEEKS: "weeks", D: "days", DAY: "days", DAYS: "days",
@@ -23,7 +23,7 @@ export class TBSpan {
   readonly minutes: number;
   readonly seconds: number;
 
-  private constructor(counts: Record<(typeof TBSpan.ORDER)[number], number>) {
+  private constructor(counts: Record<(typeof TBDuration.ORDER)[number], number>) {
     this.years = counts.years;
     this.months = counts.months;
     this.weeks = counts.weeks;
@@ -34,7 +34,7 @@ export class TBSpan {
   }
 
   /** @throws TBError when the text is not terms such as "1W + 1D" or "1Y - 3D" */
-  static parse(text: string): TBSpan {
+  static parse(text: string): TBDuration {
     if (typeof text !== "string" || !text.trim()) throw new TBError("A duration needs at least one term, such as 1W");
     const counts = { years: 0, months: 0, weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
     // the text is the first term, then a sign and a term, again and again
@@ -44,25 +44,25 @@ export class TBSpan {
       const sign = i === 0 ? 1 : parts[i - 1] === "-" ? -1 : 1;
       const match = term.match(/^(\d+)\s*([A-Za-z]+)$/);
       if (!match) throw new TBError(`A duration term is a number and a unit, such as 1W. Can't read "${term}"`);
-      const unit = TBSpan.UNITS[match[2].toUpperCase()];
+      const unit = TBDuration.UNITS[match[2].toUpperCase()];
       if (!unit) throw new TBError(`"${match[2]}" is not a unit. Use Y, M, W, D, H, N or S`);
       const count = Number(match[1]);
       if (count < 1) throw new TBError(`A duration term is 1 or more. Can't use "${term}"`);
       counts[unit as keyof typeof counts] += sign * count;
     }
-    return new TBSpan(counts);
+    return new TBDuration(counts);
   }
 
   /** a span of whole seconds, written as weeks, days, hours, minutes and seconds */
-  static of(seconds: number): TBSpan {
+  static of(seconds: number): TBDuration {
     if (!Number.isInteger(seconds) || seconds < 1) throw new TBError("A duration is a whole number of seconds, 1 or more");
     const counts = { years: 0, months: 0, weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
     let left = seconds;
     for (const unit of ["weeks", "days", "hours", "minutes", "seconds"] as const) {
-      counts[unit] = Math.floor(left / TBSpan.SECONDS[unit]);
-      left -= counts[unit] * TBSpan.SECONDS[unit];
+      counts[unit] = Math.floor(left / TBDuration.SECONDS[unit]);
+      left -= counts[unit] * TBDuration.SECONDS[unit];
     }
-    return new TBSpan(counts);
+    return new TBDuration(counts);
   }
 
   /** the instant this long after `start`, counted on the calendar and wall clock of the zone */
@@ -72,15 +72,15 @@ export class TBSpan {
     date.setUTCMonth(date.getUTCMonth() + this.months);
     const wall =
       date.getTime() / 1000 +
-      this.weeks * TBSpan.SECONDS.weeks + this.days * TBSpan.SECONDS.days +
-      this.hours * TBSpan.SECONDS.hours + this.minutes * TBSpan.SECONDS.minutes + this.seconds;
+      this.weeks * TBDuration.SECONDS.weeks + this.days * TBDuration.SECONDS.days +
+      this.hours * TBDuration.SECONDS.hours + this.minutes * TBDuration.SECONDS.minutes + this.seconds;
     return new Date(zone.instantMs(wall, true));
   }
 
   /** the added terms, then the taken ones, each largest unit first, such as "1Y + 1M - 3D" */
   toString(): string {
-    const used = TBSpan.ORDER.filter((unit) => this[unit] !== 0);
-    const text = (unit: (typeof TBSpan.ORDER)[number]) => Math.abs(this[unit]) + TBSpan.LETTER[unit];
+    const used = TBDuration.ORDER.filter((unit) => this[unit] !== 0);
+    const text = (unit: (typeof TBDuration.ORDER)[number]) => Math.abs(this[unit]) + TBDuration.LETTER[unit];
     const added = used.filter((unit) => this[unit] > 0).map(text).join(" + ");
     const taken = used.filter((unit) => this[unit] < 0).map((unit) => " - " + text(unit)).join("");
     return added + taken;

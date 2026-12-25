@@ -65,7 +65,7 @@ tb.next(new Date());
 tb.getRangeData(new Date(), TBInterval.DAY, 30).bits.toString();
 ```
 
-On a page, load `timeblocks-esm.js`, then `timeblocks-ui.js` and `timeblocks-ui.css`, and make a control:
+On a page, no bundler is needed. Load `timeblocks-esm.js`, then `timeblocks-ui.js` and `timeblocks-ui.css`, from `dist/` or a CDN such as `https://unpkg.com/timeblocks@1.2.0/dist/timeblocks-esm.js` and `https://unpkg.com/timeblocks-ui@0.3.0/dist/timeblocks-ui.js`. The core's exports (`TimeBlocks`, `TBInterval`, `TBZone` and the rest) become globals, and the controls are on `TimeBlocksUI`:
 
 ```html
 <div id="calendar"></div>
@@ -146,12 +146,14 @@ A schedule that does not parse throws a `TBParseError`, with `row`, `colStart` a
 | `RDM(1-31)`    | Reverse day of the month. | 1=last day to 31                           |
 | `M(1-12)`      | Month of the year.      | 1=Jan to 12=Dec                              |
 | `Y(2023)`      | Year.                   | YYYY                                         |
-| `H(0-24)`      | Hour of the day.        | 0-23                                         |
-| `N(0-60)`      | Minute of the hour.     | 0-59                                         |
-| `S(0-60)`      | Second of the minute.   | 0-59                                         |
+| `H(0-24)`      | Hour of the day.        | 0-23*                                        |
+| `N(0-60)`      | Minute of the hour.     | 0-59*                                        |
+| `S(0-60)`      | Second of the minute.   | 0-59*                                        |
 | `T(1:23)`      | Time.                   | "h", "h:m", "h:m:s"                          |
 | `D(2023/1/23)` | Date.                   | "YYYY/M/D", "YYYY/M" (whole month), "M/D"    |
 | `R(see below)` | Repeat, Recurrence.     | `Interval`, `Duration`, `[Start]`, `[Count]` |
+
+\* +1 for ranges
 
 ### R Block Arguments:
 

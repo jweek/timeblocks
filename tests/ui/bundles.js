@@ -5,7 +5,7 @@ const page = require("./dom");
 
 const dist = path.join(__dirname, "../../ui/dist");
 const wanted = {
-  "timeblocks-ui-scrubber.js": ["TBScrubber", "TBScrubRow", "TBScrubLayer", "TBScrubLevel", "TBSpan"],
+  "timeblocks-ui-scrubber.js": ["TBScrubber", "TBScrubRow", "TBScrubLayer", "TBScrubLevel", "TBDuration"],
   "timeblocks-ui-calendar.js": ["TBCalendar", "TBCalendarSchedule"],
   "timeblocks-ui-blocks.js": ["TBBlockEditor"],
   "timeblocks-ui-query.js": ["TBQueryEditor", "TBBlockEditor", "TBHighlighter", "TBScrubber"],

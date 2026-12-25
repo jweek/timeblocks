@@ -11,12 +11,14 @@
 | `RDM(1-31)`    | Reverse day of the month. | 1=last day to 31                           |
 | `M(1-12)`      | Month of the year.      | 1=Jan to 12=Dec                              |
 | `Y(2023)`      | Year.                   | YYYY                                         |
-| `H(0-24)`      | Hour of the day.        | 0-23                                         |
-| `N(0-60)`      | Minute of the hour.     | 0-59                                         |
-| `S(0-60)`      | Second of the minute.   | 0-59                                         |
+| `H(0-24)`      | Hour of the day.        | 0-23*                                        |
+| `N(0-60)`      | Minute of the hour.     | 0-59*                                        |
+| `S(0-60)`      | Second of the minute.   | 0-59*                                        |
 | `T(1:23)`      | Time.                   | "h", "h:m", "h:m:s"                          |
 | `D(2023/1/23)` | Date.                   | "YYYY/M/D", "YYYY/M" (whole month), "M/D"    |
 | `R(see below)` | Repeat, Recurrence.     | `Interval`, `Duration`, `[Start]`, `[Count]` |
+
+\* +1 for ranges
 
 ### R Block Arguments:
 
@@ -114,65 +116,4 @@ M(feb) /* or like this. */
 - Times are read in the time zone set on the TimeBlocks object: the machine's zone unless a timeZone is given.
 - Daylight saving is ignored: every day has 24 hours. H(2) still matches on the day 2:00 is skipped, and the hour repeated in autumn counts once.
 
-## Examples:
-
-```timeblocks
-//Weekdays, 9:00-17:00, not 12:00-13:00.
-DW(1-5) AND T(9-17) - T(12-13)
-
-//Mon, Wed and Fri, in January or March. Names and lists.
-DW(mon,wed,fri) AND M(jan,mar)
-
-//Weekdays in 2023, not July. Years, months, - to exclude.
-DW(1-5) AND Y(2023) - M(7)
-
-//Work hours, except 25 December and 1 January.
-DW(1-5) AND T(9-17) - D(12/25) - D(1/1)
-
-//Thanksgiving, the fourth Thursday of November. The nth weekday of a
-//month always falls in the same days: 1-7, 8-14, 15-21 and 22-28.
-M(nov) AND DW(thu) AND DM(22-28)
-
-//The last Friday of every month. RDM counts days back from the month's last.
-DW(fri) AND RDM(1-7)
-
-//Mon and Wed, or Fri, 13:00-14:00. Parentheses.
-(DW(1,3) OR DW(5)) AND T(13-14)
-
-//Everything except weekends.
-ALL - DW(6,7)
-
-//Night shift, 22:00 to 6:00. A range that wraps past midnight.
-T(22-6)
-
-//9:00-10:30, and the second 11:45:15.
-T(9-10:30, 11:45:15)
-
-//March 5th to 7th, any year.
-D(3/5-3/7)
-
-//April 12th, any year, to April 15th, 2023.
-D(4/12-2023/4/15)
-
-//All of March 2023.
-D(2023/3)
-
-//Every 3 days for 1 minute from 1 Jan 2023 10:00, 5 times.
-R(3D, 1N, 2023/1/1 10:00, 5)
-
-//The 5 occurrences ending on 1 Jan 2023 10:00.
-R(3D, 1N, 2023/1/1 10:00, -5)
-
-//Daily, every 5 hours for 20 minutes, one of them at 9:00. Unit words.
-R(5 hours, 20 minutes, 9:00)
-
-//Every other Monday, starting 2 Jan 2023.
-R(2W, 1D, 2023/1/2)
-
-//Every year on 27 February for 2 days.
-R(1Y, 2D, 2/27)
-
-//Mon, or the first week of the month except January.
-//&&, || and ! are the same as AND, OR and NOT.
-DW(mon) || (DM(1-7) && !M(jan))
-```
+See [Examples](https://timeblocks.org/docs/examples).

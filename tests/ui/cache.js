@@ -9,7 +9,7 @@ const { ScrubCache } = load("scrubcache");
 const { ScrubChunk } = load("scrubchunk");
 const { TBScrubRow } = load("tbscrubrow");
 const { TBScrubLayer } = load("tbscrublayer");
-const { TBSpan } = load("tbspan");
+const { TBDuration } = load("tbduration");
 
 let checked = 0;
 let failed = 0;
@@ -158,7 +158,7 @@ for (const [zoneName, tick, , y, m, d, h, total] of configs) {
 {
   const zone = TBZone.of("UTC");
   const start = new Date(Date.UTC(1950, 0, 1));
-  const end = TBSpan.parse("100Y").addTo(start, zone);
+  const end = TBDuration.parse("100Y").addTo(start, zone);
   const cells = new ScrubCells(zone, start.getTime(), 1);
   const total = cells.countBefore(end.getTime());
   check("a hundred years of seconds", total === Math.round((end.getTime() - start.getTime()) / 1000), String(total));

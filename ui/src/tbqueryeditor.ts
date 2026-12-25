@@ -1,8 +1,12 @@
 import { TBInstant, TBInterval, TBZone, TimeBlocks } from "timeblocks";
+import { BlockReader } from "./blockreader";
 import { TBBlockEditor } from "./tbblockeditor";
 import { TBControl } from "./tbcontrol";
 import { TBHighlighter } from "./tbhighlighter";
 import { TBPreview } from "./tbpreview";
+import { QueryFile, QueryItem } from "./queryfile";
+import { TextPositions } from "./textpositions";
+import { ScrubBlend } from "./scrubblend";
 import { ScrubGrid } from "./scrubgrid";
 import { TBQueryEditorOptions } from "./tbqueryeditoroptions";
 import { TBScrubber } from "./tbscrubber";
@@ -17,6 +21,9 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
   private static readonly TICKS = [60, 3600, 86400, TBInterval.WEEK, TBInterval.MONTH];
   private static readonly TICK_NAMES: Record<number, string> = { 1: "Second", 60: "Minute", 300: "5 minutes", 900: "15 minutes", 1800: "30 minutes", 3600: "Hour", 86400: "Day", [TBInterval.WEEK]: "Week", [TBInterval.MONTH]: "Month" };
   private static readonly COLUMN_SECONDS = [TBInterval.HOUR, TBInterval.DAY, TBInterval.WEEK, TBInterval.MONTH, TBInterval.YEAR];
+  private static readonly COLUMN_NAMES: Record<string, number> = {
+    hour: TBInterval.HOUR, day: TBInterval.DAY, week: TBInterval.WEEK, month: TBInterval.MONTH, year: TBInterval.YEAR,
+  };
   private static readonly COLUMNS = [["", "None"], [String(TBInterval.HOUR), "Hour"], [String(TBInterval.DAY), "Day"], [String(TBInterval.WEEK), "Week"], [String(TBInterval.MONTH), "Month"], [String(TBInterval.YEAR), "Year"]];
 
   private readonly input: HTMLTextAreaElement;
@@ -31,7 +38,18 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
   private readonly textPanel: HTMLElement;
   private readonly blocksPanel: HTMLElement;
   private readonly blocks: TBBlockEditor;
+  private readonly selectorBox: HTMLElement;
   private scrubber: TBScrubber | null = null;
+  /** the queries of the text, when it is a tb file */
+  private file: QueryFile | undefined;
+  /** the label of the query the description and the blocks follow */
+  private active: string | undefined;
+  /** the query whose text the blocks hold now */
+  private blocksFor: string | undefined;
+  /** what the selector shows now, so it is drawn again only when it changes */
+  private selectorKey = "";
+  /** the locale the text of a file sets */
+  private fileLocale: string | undefined;
   private error = "";
   private stale = false;
   private preview: TBPreview | undefined;
@@ -64,9 +82,12 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
       schedule: options.schedule ?? "",
       timeZone: options.timeZone,
       onChange: (text) => this.fromBlocks(text),
+      onOpen: (handle) => this.setActive(handle),
     });
 
-    this.root.append(this.controlsBox, this.previewError, this.previewBox, tabs, this.textPanel, this.blocksPanel);
+    this.selectorBox = this.el("div", "tb-query__selector");
+    this.selectorBox.hidden = true;
+    this.root.append(this.controlsBox, this.previewError, this.previewBox, this.selectorBox, tabs, this.textPanel, this.blocksPanel);
     this.listen(this.input, "input", () => this.typed());
     this.onDestroy(() => {
       this.blocks.destroy();
@@ -86,8 +107,55 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
 
   setSchedule(text: string): void {
     this.input.value = text;
+    this.applyFileSettings(text);
     this.stale = true;
+    // a new text starts at its first query
+    this.active = undefined;
     this.update();
+  }
+
+  /** what the text of a tb file sets for the editor when the text is given: `@.column` and `@.locale`. They are starting values: what the page gave, and what the user changes with the controls, comes first */
+  private applyFileSettings(text: string): void {
+    this.fileLocale = undefined;
+    const file = new QueryFile(text);
+    if (!file.isFile) return;
+    const locale = file.setting("locale");
+    if (locale) {
+      try {
+        this.fileLocale = Intl.getCanonicalLocales(locale)[0];
+      } catch {
+        // not a language tag: the setting is ignored, and `tb lint` does not look at it
+      }
+    }
+    const column = TBQueryEditor.COLUMN_NAMES[(file.setting("column") ?? "").toLowerCase()];
+    const preview = this.preview;
+    if (column && preview && preview.columnInterval === undefined && ScrubGrid.allows(preview.tickInterval, column)) {
+      this.preview = { ...preview, columnInterval: column };
+    }
+  }
+
+  /** the language of the labels: the page's, else the file's, else the machine's */
+  private locale(): string | undefined {
+    return this.options.locale ?? this.fileLocale;
+  }
+
+  /** the label of the active query of a tb file, or undefined for a single schedule */
+  getActive(): string | undefined {
+    return this.file ? this.active : undefined;
+  }
+
+  /** makes a query of a tb file the active one. Nothing happens for a label the file does not have */
+  setActive(label: string): void {
+    if (!this.file?.find(label) || label === this.active) return;
+    this.active = label;
+    this.update();
+    this.options.onActive?.(label);
+  }
+
+  /** the active query with its references expanded, or the single schedule */
+  getQuery(): string {
+    const item = this.file?.find(this.active);
+    return this.file && item ? this.file.expanded(item) : this.input.value;
   }
 
   /** shows another preview, or none with undefined */
@@ -111,10 +179,42 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
   }
 
   private fromBlocks(text: string): void {
-    this.input.value = text;
+    this.writeBack(text);
     this.stale = false;
     this.update();
-    this.options.onChange?.(text, this.error, this.preview);
+    this.options.onChange?.(this.input.value, this.error, this.preview);
+  }
+
+  /** puts the text of the blocks in place of the text of the active query, and changes nothing else in the file */
+  private writeBack(text: string): void {
+    const file = this.file;
+    const item = file?.find(this.active);
+    if (!file || !item) {
+      this.input.value = text;
+      return;
+    }
+    const whole = this.input.value;
+    const [start, end] = TextPositions.range(whole, item.from, item.to);
+    // the new text starts as the old did: a space after the colon, or the row below
+    const lead = /^\s*/.exec(whole.slice(start, end))![0] || " ";
+    this.input.value = whole.slice(0, start) + lead + text.trim() + whole.slice(end);
+  }
+
+  /** whether the block editor can read the text */
+  private readable(text: string): boolean {
+    try {
+      BlockReader.read(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** the text of the active query as written, which the blocks edit */
+  private ownText(file: QueryFile, item: QueryItem): string {
+    const whole = this.input.value;
+    const [start, end] = TextPositions.range(whole, item.from, item.to);
+    return whole.slice(start, end);
   }
 
   /** why the library rejects the text, or "" */
@@ -130,6 +230,15 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
 
   private update(): void {
     const text = this.input.value;
+    const file = new QueryFile(text);
+    this.file = file.isFile ? file : undefined;
+    if (this.file) {
+      this.updateFile(this.file);
+      return;
+    }
+    this.selectorBox.hidden = true;
+    this.selectorBox.replaceChildren();
+    this.selectorKey = "";
     this.highlight.innerHTML = TBHighlighter.highlight(text) + "\n";
     this.error = this.check(text);
     this.message.textContent = this.error;
@@ -140,20 +249,74 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     this.drawPreview();
   }
 
+  /** the text box, selector, problems, description and preview for the text of a tb file */
+  private updateFile(file: QueryFile): void {
+    this.highlight.innerHTML = TBHighlighter.highlightFile(this.input.value) + "\n";
+    const before = this.active;
+    if (!file.find(this.active)) this.active = file.items[0].label;
+    const item = file.find(this.active)!;
+    this.drawSelector(file, item);
+    const problems = file.problems();
+    this.message.replaceChildren(
+      ...problems.slice(0, 5).map((p) => this.el("div", "", `row ${p.row}: ${p.label ? p.label + ": " : ""}${p.message}`)),
+      ...(problems.length > 5 ? [this.el("div", "", `and ${problems.length - 5} more`)] : [])
+    );
+    this.error = file.errorOf(item);
+    this.input.setAttribute("aria-invalid", String(problems.length > 0));
+    const inside = file.metaInside(item);
+    const readable = this.error !== "" || this.readable(this.ownText(file, item));
+    this.blocksTab.disabled = this.error !== "" || inside || !readable;
+    this.blocksTab.title = inside ? "a metadata line is inside this query" : !readable ? "the block editor can't read this query" : "";
+    this.description.textContent = this.error ? "" : this.describeText(file.expanded(item));
+    if (!this.blocksPanel.hidden) {
+      if (!this.blocksTab.disabled) this.blocks.setOptions({ references: file.references(item) });
+      if (this.blocksTab.disabled) this.show(false);
+      else if (this.blocksFor !== item.label) this.show(true);
+    }
+    this.drawPreview();
+    if (before !== this.active && before !== undefined) this.options.onActive?.(this.active);
+  }
+
+  /** the selector of the queries, and the choice of view when there are several */
+  private drawSelector(file: QueryFile, item: QueryItem): void {
+    const view = this.preview?.view ?? "rows";
+    const several = file.items.length > 1 && this.preview !== undefined;
+    const key = JSON.stringify([file.items.map((i) => [i.label, i.display]), item.label, several, view]);
+    this.selectorBox.hidden = false;
+    if (key === this.selectorKey) return;
+    this.selectorKey = key;
+    const query = this.select(file.items.map((i) => [i.label, i.display]), item.label, (value) => this.setActive(value));
+    query.setAttribute("aria-label", "Query");
+    this.selectorBox.replaceChildren(this.el("label", "tb-query__field", "Query", query));
+    if (several) {
+      const views = this.select([["rows", "Rows"], ["composite", "Composite"], ["selected", "Selected"]], view, (value) => {
+        this.preview = { ...this.preview!, view: value as "composite" | "rows" | "selected" };
+        this.update();
+        this.options.onChange?.(this.input.value, this.error, this.preview);
+      });
+      views.setAttribute("aria-label", "View");
+      this.selectorBox.append(this.el("label", "tb-query__field", "View", views));
+    }
+  }
+
   /** the description of a valid schedule, or "" */
   private describeText(text: string): string {
     if (this.error || this.options.describe === false) return "";
     if (text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "").trim() === "") return "";
     try {
-      return new TimeBlocks(text, { timeZone: this.options.timeZone }).describe({ locale: this.options.locale });
+      return new TimeBlocks(text, { timeZone: this.options.timeZone }).describe({ locale: this.locale() });
     } catch {
       return "";
     }
   }
 
   private show(blocks: boolean): void {
-    if (blocks && this.stale) {
-      this.blocks.setSchedule(this.input.value);
+    const item = this.file?.find(this.active);
+    if (blocks && item && this.file) this.blocks.setOptions({ references: this.file.references(item) });
+    else if (blocks) this.blocks.setOptions({ references: undefined });
+    if (blocks && (this.stale || (item && this.blocksFor !== item.label))) {
+      this.blocks.setSchedule(this.file && item ? this.ownText(this.file, item) : this.input.value);
+      this.blocksFor = item?.label;
       this.stale = false;
     }
     this.textPanel.hidden = blocks;
@@ -177,29 +340,75 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
       return;
     }
     // with an error the scrubber stays and goes blank, so the page does not move
-    if (this.error) {
+    const file = this.file;
+    if (!file && this.error) {
       this.blank(preview);
       return;
     }
-    const empty = this.input.value.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "").trim() === "";
     try {
-      const tb = new TimeBlocks(empty ? "NONE" : this.input.value, { timeZone: this.options.timeZone });
+      const shown = file ? this.fileRows(file, preview) : this.scheduleRows();
+      if (!shown.rows) {
+        this.blank(preview);
+        this.previewError.textContent = shown.note;
+        return;
+      }
+      const rowsView = file !== undefined && file.items.length > 1 && (preview.view ?? "rows") === "rows";
       const settings = {
-        rows: [new TBScrubRow("", [new TBScrubLayer(tb)])],
+        rows: shown.rows,
         startDate: preview.startDate,
         duration: preview.duration,
         tickInterval: preview.tickInterval,
-        columnInterval: preview.columnInterval,
-        timeZone: tb.timeZone,
-        locale: this.options.locale,
+        // the rows view is one cell per tick in each row, as `tb show` draws it
+        columnInterval: rowsView ? undefined : preview.columnInterval,
+        // each row a fixed height, and the zoom is the tick size of the controls
+        height: rowsView ? ("auto" as const) : undefined,
+        cellHeight: rowsView ? 24 : undefined,
+        lockZoom: rowsView,
+        timeZone: shown.zone,
+        locale: this.locale(),
         labels: this.options.labels,
       };
       if (this.scrubber) this.scrubber.setOptions(settings);
       else this.scrubber = new TBScrubber(this.previewBox, settings);
+      this.previewError.textContent = shown.note;
     } catch (thrown) {
       this.blank(preview);
       this.previewError.textContent = thrown instanceof Error ? thrown.message : String(thrown);
     }
+  }
+
+  /** the one row of a single schedule */
+  private scheduleRows(): { rows: TBScrubRow[]; zone: string; note: string } {
+    const empty = this.input.value.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "").trim() === "";
+    const tb = new TimeBlocks(empty ? "NONE" : this.input.value, { timeZone: this.options.timeZone });
+    return { rows: [new TBScrubRow("", [new TBScrubLayer(tb)])], zone: tb.timeZone, note: "" };
+  }
+
+  /** the rows of a tb file: the queries blended in one row, or one row for each. Queries with a problem are left out */
+  private fileRows(file: QueryFile, preview: TBPreview): { rows?: TBScrubRow[]; zone: string; note: string } {
+    const zone = TBZone.of(this.options.timeZone).name;
+    const view = preview.view ?? "rows";
+    const own = file.find(this.active);
+    if (view === "selected" && own) {
+      if (file.errorOf(own)) return { zone, note: `not shown: ${own.label}` };
+      const tb = new TimeBlocks(file.expanded(own), { timeZone: this.options.timeZone });
+      return { rows: [new TBScrubRow("", [new TBScrubLayer(tb, file.color(own))])], zone, note: "" };
+    }
+    // the preview draws the queries of `@.subset`, as `tb show` does
+    const subset = file.subset();
+    const usable = subset.items.filter((i) => file.errorOf(i) === "");
+    const notes: string[] = [];
+    const skipped = [...subset.items.filter((i) => !usable.includes(i)).map((i) => i.label), ...subset.missing];
+    if (skipped.length) notes.push(`not shown: ${skipped.join(", ")}`);
+    if (!usable.length) return { zone, note: notes.join("; ") };
+    const read = (item: QueryItem) => new TimeBlocks(file.expanded(item), { timeZone: this.options.timeZone });
+    if (file.items.length === 1) return { rows: [new TBScrubRow("", [new TBScrubLayer(read(usable[0]), file.color(usable[0]))])], zone, note: "" };
+    if (view === "rows") {
+      return { rows: usable.map((i) => new TBScrubRow(i.display, [new TBScrubLayer(read(i), file.color(i))])), zone, note: notes.join("; ") };
+    }
+    const blended = usable.slice(0, ScrubBlend.MAX_LAYERS);
+    if (usable.length > blended.length) notes.push(`showing ${blended.length} of ${usable.length}`);
+    return { rows: [new TBScrubRow("", blended.map((i) => new TBScrubLayer(read(i), file.color(i), "blend")))], zone, note: notes.join("; ") };
   }
 
   /** the scrubber with nothing on in it. If the preview's own settings are what failed, it keeps the settings it had */
@@ -215,7 +424,7 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
           tickInterval: preview.tickInterval,
           columnInterval: preview.columnInterval,
           timeZone: this.options.timeZone,
-          locale: this.options.locale,
+          locale: this.locale(),
           labels: this.options.labels,
         });
       }

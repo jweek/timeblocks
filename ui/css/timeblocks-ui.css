@@ -52,6 +52,10 @@
  *   --tb-tok-block     highlighted block such as DW      #2e5aac   #8ab4f8
  *   --tb-tok-operator  highlighted AND, OR, NOT, + and - #b02a60   #f58ab0
  *   --tb-tok-separator highlighted commas and brackets   #5b6470   #9aa3ae
+ *   --tb-tok-header    file text: an @name: header       #7a3fa0   #c49ae6
+ *   --tb-tok-ref       file text: an @name reference     #0a64a4   #6cb6e8
+ *   --tb-tok-metakey   file text: @name.key: of a line   #a0560a   #e6a45c
+ *   --tb-tok-metavalue file text: the value of that line #5b6470   #9aa3ae
  *   --tb-blk-calendar  block editor: DW DM RDM M Y D blocks       #0b6f7a   #56d4dd
  *   --tb-blk-time      block editor: H N S T blocks               #7b34a8   #d787ff
  *   --tb-blk-repeat    block editor: R blocks                     #0a7a3a   #5fff87
@@ -90,9 +94,10 @@
  *               tb-blocks__block--time tb-blocks__block--repeat tb-blocks__block--constant
  *   query       tb-query tb-query__controls tb-query__field tb-query__preview tb-query__tabs
  *               tb-query__editor tb-query__highlight tb-query__input tb-query__error tb-query__preview-error
- *               tb-query__description
+ *               tb-query__description tb-query__selector
  *   highlight   tb-tok-comment tb-tok-date tb-tok-time tb-tok-unit tb-tok-number tb-tok-alias
- *               tb-tok-block tb-tok-operator tb-tok-separator
+ *               tb-tok-block tb-tok-operator tb-tok-separator tb-tok-header tb-tok-ref
+ *               tb-tok-metakey tb-tok-metavalue
  *
  * HOOKS (present on the elements, no default style; use them in your own rules)
  *   calendar    tb-calendar__body tb-calendar__previous tb-calendar__today tb-calendar__next
@@ -137,6 +142,10 @@
   --tb-tok-block: #2e5aac;
   --tb-tok-operator: #b02a60;
   --tb-tok-separator: #5b6470;
+  --tb-tok-header: #7a3fa0;
+  --tb-tok-ref: #0a64a4;
+  --tb-tok-metakey: #a0560a;
+  --tb-tok-metavalue: #5b6470;
   --tb-blk-calendar: #0b6f7a;
   --tb-blk-time: #7b34a8;
   --tb-blk-repeat: #0a7a3a;
@@ -190,6 +199,10 @@
     --tb-tok-block: #8ab4f8;
     --tb-tok-operator: #f58ab0;
     --tb-tok-separator: #9aa3ae;
+    --tb-tok-header: #c49ae6;
+    --tb-tok-ref: #6cb6e8;
+    --tb-tok-metakey: #e6a45c;
+    --tb-tok-metavalue: #9aa3ae;
     --tb-blk-calendar: #56d4dd;
     --tb-blk-time: #d787ff;
     --tb-blk-repeat: #5fff87;
@@ -238,6 +251,10 @@
   --tb-tok-block: #8ab4f8;
   --tb-tok-operator: #f58ab0;
   --tb-tok-separator: #9aa3ae;
+  --tb-tok-header: #c49ae6;
+  --tb-tok-ref: #6cb6e8;
+  --tb-tok-metakey: #e6a45c;
+  --tb-tok-metavalue: #9aa3ae;
   --tb-blk-calendar: #56d4dd;
   --tb-blk-time: #d787ff;
   --tb-blk-repeat: #5fff87;
@@ -633,6 +650,13 @@
   margin-bottom: var(--tb-gap);
 }
 
+:where(.tb-query__selector) {
+  align-items: center;
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--tb-gap);
+}
+
 :where(.tb-query__field) {
   align-items: center;
   display: flex;
@@ -698,8 +722,10 @@
   resize: none;
 }
 
+/* The text is drawn by the highlight layer below, so the selection must let it show through. */
 :where(.tb-query__input)::selection {
-  background: var(--tb-hover);
+  background: color-mix(in srgb, var(--tb-focus) 40%, transparent);
+  color: transparent;
 }
 
 :where(.tb-tok-comment) { color: var(--tb-tok-comment); font-style: italic; }
@@ -711,6 +737,10 @@
 :where(.tb-tok-block) { color: var(--tb-tok-block); font-weight: bold; }
 :where(.tb-tok-operator) { color: var(--tb-tok-operator); font-weight: bold; }
 :where(.tb-tok-separator) { color: var(--tb-tok-separator); }
+:where(.tb-tok-header) { color: var(--tb-tok-header); font-weight: bold; }
+:where(.tb-tok-ref) { color: var(--tb-tok-ref); font-weight: bold; }
+:where(.tb-tok-metakey) { color: var(--tb-tok-metakey); }
+:where(.tb-tok-metavalue) { color: var(--tb-tok-metavalue); }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.tb-scrubber, .tb-calendar, .tb-blocks, .tb-query) * {

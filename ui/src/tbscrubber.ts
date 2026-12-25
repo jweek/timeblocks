@@ -6,13 +6,14 @@ import { ScrubRegion } from "./scrubregion";
 import { ScrubCache } from "./scrubcache";
 import { ScrubCells } from "./scrubcells";
 import { ScrubCellSize } from "./scrubcellsize";
+import { ScrubBlend } from "./scrubblend";
 import { ScrubChunk } from "./scrubchunk";
 import { ScrubGrid } from "./scrubgrid";
 import { ScrubLabels } from "./scrublabels";
 import { ScrubLayout } from "./scrublayout";
 import { ScrubStrip } from "./scrubstrip";
 import { TBScrubLevel } from "./tbscrublevel";
-import { TBSpan } from "./tbspan";
+import { TBDuration } from "./tbduration";
 
 type Colors = ReturnType<TBScrubber["colors"]>;
 
@@ -205,9 +206,9 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
 
     const startMs = (o.startDate ?? this.defaultStart).getTime();
     const duration = o.duration ?? TBScrubber.DEFAULT_DURATION;
-    const span = typeof duration === "number" ? TBSpan.of(duration) : TBSpan.parse(duration);
-    const endMs = span.addTo(new Date(startMs), this.zone).getTime();
-    if (endMs <= startMs) throw new TBError(`The duration ${span.toString() || "0"} ends at or before the start`);
+    const length = typeof duration === "number" ? TBDuration.of(duration) : TBDuration.parse(duration);
+    const endMs = length.addTo(new Date(startMs), this.zone).getTime();
+    if (endMs <= startMs) throw new TBError(`The duration ${length.toString() || "0"} ends at or before the start`);
     this.layout =
       columnInterval !== undefined
         ? new ScrubGrid(this.zone, startMs, tick, columnInterval, endMs)
@@ -321,6 +322,7 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
     this.options.rows.forEach((row, i) => {
       const top = TBScrubber.SCROLL + i * band;
       const cache = this.caches[i];
+      const blend = ScrubBlend.isBlend(row.layers) ? ScrubBlend.table(row.layers) : undefined;
       for (let c = first; c < last; c++) {
         const x = this.gutter + c * this.cell - this.offsetX;
         const start = layout.columnStartIndex(c);
@@ -330,7 +332,12 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
         let run = ScrubChunk.OFF;
         let runStart = 0;
         const flush = (end: number) => {
-          if (run === ScrubChunk.OFF) return;
+          if (run === ScrubChunk.OFF || (blend && run === 0)) return;
+          if (blend) {
+            ctx.fillStyle = blend[run];
+            ctx.fillRect(x, top + runStart * h, this.cell, (end - runStart) * h);
+            return;
+          }
           const dimmed = (run & ScrubChunk.DIM) !== 0;
           ctx.globalAlpha = dimmed ? TBScrubber.DIMMED : 1;
           ctx.fillStyle = dimmed ? colors.masked : row.layers[run & ~ScrubChunk.DIM].color ?? colors.active;
@@ -501,7 +508,7 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
   /** moves to a level and keeps the anchor instant at an x of the canvas. Out of range does nothing */
   private zoomTo(index: number, x: number, anchorMs: number): void {
     const levels = this.options.levels;
-    if (!levels?.length || index < 0 || index >= levels.length || index === this.levelIndex) return;
+    if (this.options.lockZoom || !levels?.length || index < 0 || index >= levels.length || index === this.levelIndex) return;
     this.levelIndex = index;
     this.rebuild(true);
     this.canvas.height = this.totalHeight();
@@ -590,6 +597,7 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
 
   /** dragging up zooms in. With levels a step is a drag of zoomSensitivity times the cell width */
   private zoomDrag(y: number): void {
+    if (this.options.lockZoom) return;
     const sensitivity = this.options.zoomSensitivity ?? 5;
     if (this.options.levels?.length) {
       const steps = Math.trunc((this.startY - y) / (sensitivity * this.startCell));

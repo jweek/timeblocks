@@ -15,6 +15,8 @@ export interface TBQueryEditorOptions {
   preview?: TBPreview;
   /** shows a short description of the schedule after the tabs, such as "Mon–Fri 9–17". Defaults to true */
   describe?: boolean;
+  /** called when another query of a tb file becomes the active one, with its label */
+  onActive?: (label: string | undefined) => void;
   /** called after every edit, from either tab, with the text, why it is not valid ("" if it is) and the preview */
   onChange?: (schedule: string, error: string, preview?: TBPreview) => void;
 }

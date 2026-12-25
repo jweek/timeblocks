@@ -11,6 +11,15 @@ export class ScrubComposite {
    */
   static compose(modes: ScrubLayerMode[], bits: { get(index: number): unknown }[], offset: number, count: number): Uint8Array {
     const cells = new Uint8Array(count);
+    if (modes.length > 0 && modes.every((mode) => mode === "blend")) {
+      // a cell holds a bit for each layer that is on, and 0 for none
+      for (let i = 0; i < count; i++) {
+        let mask = 0;
+        for (let layer = 0; layer < modes.length; layer++) if (bits[layer].get(offset + i)) mask |= 1 << layer;
+        cells[i] = mask;
+      }
+      return cells;
+    }
     for (let i = 0; i < count; i++) {
       let state = ScrubChunk.OFF;
       for (let layer = modes.length - 1; layer >= 0; layer--) {

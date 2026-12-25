@@ -22,6 +22,55 @@ export class TBHighlighter {
 
   /** @returns HTML with a span of class tb-tok-<kind> around every token */
   static highlight(text: string): string {
+    return TBHighlighter.render(text, false);
+  }
+
+  /**
+   * The same for the text of a tb file: headers (`@name:`), references (`@name`), and metadata lines
+   * (`@name.key: value`, the value never read for comments) get their own classes, and everything else is a schedule.
+   */
+  static highlightFile(text: string): string {
+    let html = "";
+    let code = "";
+    let inBlock = false;
+    const lines = text.split("\n");
+    lines.forEach((line, k) => {
+      const last = k === lines.length - 1;
+      const meta = inBlock ? null : /^(\s*)(@(?:[A-Za-z][A-Za-z0-9_]*)?\.[A-Za-z0-9_-]+:)(.*)$/.exec(line);
+      if (meta) {
+        html += TBHighlighter.render(code, true);
+        code = "";
+        html += TBHighlighter.escape(meta[1]);
+        html += `<span class="tb-tok-metakey">${TBHighlighter.escape(meta[2])}</span>`;
+        html += `<span class="tb-tok-metavalue">${TBHighlighter.escape(meta[3])}</span>`;
+        if (!last) html += "\n";
+        return;
+      }
+      code += line + (last ? "" : "\n");
+      inBlock = TBHighlighter.endsInBlock(line, inBlock);
+    });
+    return html + TBHighlighter.render(code, true);
+  }
+
+  /** whether a block comment is still open at the end of the line */
+  private static endsInBlock(line: string, open: boolean): boolean {
+    let inBlock = open;
+    for (let i = 0; i < line.length; i++) {
+      if (inBlock) {
+        if (line[i] === "*" && line[i + 1] === "/") {
+          inBlock = false;
+          i++;
+        }
+      } else if (line[i] === "/" && line[i + 1] === "/") break;
+      else if (line[i] === "/" && line[i + 1] === "*") {
+        inBlock = true;
+        i++;
+      }
+    }
+    return inBlock;
+  }
+
+  private static render(text: string, file: boolean): string {
     let html = "";
     let plain = "";
     let depth = 0; // how deep inside the parentheses of a block
@@ -35,6 +84,22 @@ export class TBHighlighter {
       html += `<span class="tb-tok-${kind}">${TBHighlighter.escape(value)}</span>`;
     };
     for (let i = 0; i < text.length; ) {
+      if (file && text[i] === "@") {
+        const before = i === 0 ? "" : text[i - 1];
+        const header = /@[A-Za-z0-9_]*:/y;
+        header.lastIndex = i;
+        const ref = /@[A-Za-z0-9_]+/y;
+        ref.lastIndex = i;
+        const found = before === "" || /\s/.test(before) ? header.exec(text) : null;
+        const named = !found && !/[A-Za-z0-9_]/.test(before) ? ref.exec(text) : null;
+        const hit = found ?? named;
+        if (hit) {
+          put(found ? "header" : "ref", hit[0]);
+          blockOpen = false;
+          i += hit[0].length;
+          continue;
+        }
+      }
       let matched = false;
       for (const [kind, rule] of TBHighlighter.RULES) {
         rule.lastIndex = i;

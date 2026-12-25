@@ -24,7 +24,7 @@ export class EditBlock extends EditNode {
   readonly type: BlockType;
   /** the toggles that are on, as values (DW, DM, RDM, M, H, N, S) */
   values: number[] = [];
-  /** the text of a Y block */
+  /** the text of a Y block, or the handle of a REF block */
   text: string = "";
   /** the entries of a D or T block */
   list: string[] = [];
@@ -42,7 +42,7 @@ export class EditBlock extends EditNode {
     const parts = args.split(",").map((part) => part.trim());
     const toggle = EditBlock.TOGGLES[type];
     if (toggle) block.values = EditBlock.readToggles(toggle, parts);
-    if (type === "Y") block.text = args;
+    if (type === "Y" || type === "REF") block.text = args;
     if (type === "D" || type === "T") block.list = parts;
     if (type === "R") block.repeat = EditBlock.readRepeat(parts);
     return block;
@@ -70,6 +70,7 @@ export class EditBlock extends EditNode {
       return `${type}(${parts.join(", ")})`;
     }
 
+    if (type === "REF") return this.text.trim() ? `@${this.text.trim()}` : null;
     if (type === "Y") return this.text.trim() ? `Y(${this.text.trim()})` : null;
 
     if (type === "D" || type === "T") {

@@ -30,7 +30,7 @@ const classes = [...used].filter((n) => !n.endsWith("-") && !n.endsWith("__") &&
 // the dynamic ones
 for (const n of [6, 7, 10, 12]) classes.push("tb-blocks__toggles--" + n);
 for (const v of ["year", "month", "week", "day", "hour"]) classes.push("tb-calendar__" + v);
-for (const k of ["comment", "date", "time", "unit", "number", "alias", "block", "operator", "separator"]) {
+for (const k of ["comment", "date", "time", "unit", "number", "alias", "block", "operator", "separator", "header", "ref", "metakey", "metavalue"]) {
   classes.push("tb-tok-" + k);
   variables.add("--tb-tok-" + k);
 }
@@ -71,7 +71,7 @@ check(/prefers-color-scheme: dark/.test(css) && /data-theme="dark"/.test(css) &&
 
 for (const [file, text] of code) {
   check(!/\bstyle\s*=\s*["'`]|setAttribute\(\s*["']style["']|\.style\.cssText|\.style\s*=\s*|innerHTML\s*=[^;]*style/.test(text), `${file} writes a style attribute`);
-  check(!/#[0-9a-fA-F]{6}\b|rgba?\(/.test(text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")) || file === "tbscrubber.ts", `${file} holds a color literal`);
+  check(!/#[0-9a-fA-F]{6}\b|rgba?\(/.test(text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")) || ["tbscrubber.ts", "scrubblend.ts", "querypalette.ts"].includes(file), `${file} holds a color literal`);
 }
 // the looks: optional files that restyle the block editor under data-tb-look="<name>"
 for (const name of ["corporate", "playground"]) {

@@ -15,20 +15,20 @@ import { EditOp } from "./editoperator";
  * neighbors in a group. A group takes in or pushes out the blocks next to it at either end.
  */
 export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
-  private static readonly TYPES: BlockType[] = ["DW", "DM", "RDM", "M", "Y", "D", "H", "N", "S", "T", "R", "ALL", "NONE"];
+  private static readonly TYPES: BlockType[] = ["DW", "DM", "RDM", "M", "Y", "D", "H", "N", "S", "T", "R", "REF", "ALL", "NONE"];
   private static readonly NAMES: Record<BlockType, string> = {
     DW: "Day of week", DM: "Day of month", RDM: "Reversed DM", M: "Month", Y: "Year", D: "Date", H: "Hour", N: "Minute",
-    S: "Second", T: "Time", R: "Repeat", ALL: "All time", NONE: "No time",
+    S: "Second", T: "Time", R: "Repeat", REF: "Query reference", ALL: "All time", NONE: "No time",
   };
   /** the color family of each block type, as a class */
   private static readonly KINDS: Record<BlockType, string> = {
     DW: "tb-blocks__block--calendar", DM: "tb-blocks__block--calendar", RDM: "tb-blocks__block--calendar", M: "tb-blocks__block--calendar",
     Y: "tb-blocks__block--calendar", D: "tb-blocks__block--calendar",
     H: "tb-blocks__block--time", N: "tb-blocks__block--time", S: "tb-blocks__block--time", T: "tb-blocks__block--time",
-    R: "tb-blocks__block--repeat", ALL: "tb-blocks__block--constant", NONE: "tb-blocks__block--constant",
+    R: "tb-blocks__block--repeat", REF: "tb-blocks__block--constant", ALL: "tb-blocks__block--constant", NONE: "tb-blocks__block--constant",
   };
   /** the name in the Add block menu, where it is not the lower case name */
-  private static readonly MENU_NAMES: Partial<Record<BlockType, string>> = { RDM: "reversed DM" };
+  private static readonly MENU_NAMES: Partial<Record<BlockType, string>> = { RDM: "reversed DM", REF: "query reference" };
   private static readonly OPERATORS = [["AND", "AND"], ["OR", "OR"], ["+", "+"], ["-", "-"]];
   private static readonly UNITS = [["Y", "years"], ["M", "months"], ["W", "weeks"], ["D", "days"], ["H", "hours"], ["N", "minutes"], ["S", "seconds"]];
 
@@ -64,6 +64,7 @@ export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
 
   protected optionsChanged(partial: Partial<TBBlockEditorOptions>): void {
     if (partial.schedule !== undefined) this.load(partial.schedule);
+    else if (partial.references !== undefined) this.render();
   }
 
   // ---- state ----
@@ -71,7 +72,8 @@ export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
   /** why the library rejects the text, or "" */
   private libraryError(text: string): string {
     try {
-      new TimeBlocks(text, { timeZone: this.options.timeZone });
+      // a reference is any schedule here: the file checks it
+      new TimeBlocks(text.replace(/@[A-Za-z][A-Za-z0-9_]*/g, "ALL"), { timeZone: this.options.timeZone });
       return "";
     } catch (thrown) {
       return thrown instanceof Error ? thrown.message : String(thrown);
@@ -170,7 +172,7 @@ export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
       spacer.append(op);
     }
     const add = this.select(
-      [["", "Add block"], ...TBBlockEditor.TYPES.map((type) => [type, `${type} (${TBBlockEditor.MENU_NAMES[type] ?? TBBlockEditor.NAMES[type].toLowerCase()})`]), ["comment", "Comment"]],
+      [["", "Add block"], ...TBBlockEditor.TYPES.filter((type) => type !== "REF" || this.options.references).map((type) => [type, `${type} (${TBBlockEditor.MENU_NAMES[type] ?? TBBlockEditor.NAMES[type].toLowerCase()})`]), ["comment", "Comment"]],
       "",
       (value) => {
         if (value === "comment") { this.tree.addCommentAt(group, at); this.edited(); }
@@ -256,11 +258,26 @@ export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
     if (EditBlock.TOGGLES[block.type]) return this.toggles(block);
     if (block.type === "D" || block.type === "T") return this.list(block);
     if (block.type === "R") return this.repeat(block);
+    if (block.type === "REF") return this.reference(block);
     if (block.type === "Y") {
       return this.el("div", "tb-blocks__fields",
         this.field("text", block.text, "2023, 2025-2027", (value) => this.change(block, () => (block.text = value))));
     }
     return null;
+  }
+
+  /** the handle of a reference, chosen from the queries it may point at, and a button that opens that query */
+  private reference(block: EditBlock): HTMLElement {
+    const handles = this.options.references ?? [];
+    const known = handles.includes(block.text);
+    const choices = [["", "choose a query"], ...(block.text && !known ? [[block.text, "@" + block.text]] : []), ...handles.map((h) => [h, "@" + h])];
+    const pick = this.select(choices, block.text, (value) => this.change(block, () => (block.text = value)));
+    pick.setAttribute("aria-label", "Query");
+    const bad = block.text !== "" && !known;
+    pick.setAttribute("aria-invalid", String(bad));
+    if (bad) pick.title = `@${block.text} is not available`;
+    return this.el("div", "tb-blocks__fields", pick,
+      this.button("Open", () => this.options.onOpen?.(block.text), { disabled: !known || !this.options.onOpen, title: "Open this query" }));
   }
 
   private toggles(block: EditBlock): HTMLElement {

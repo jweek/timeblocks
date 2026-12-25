@@ -37,6 +37,8 @@ export interface TBScrubberOptions {
   showFooter?: boolean;
   /** pixels of dragging for one pixel of cell width, or for a level times the cell width. Defaults to 5 */
   zoomSensitivity?: number;
+  /** stops the user from zooming, by dragging up or down or with the wheel. Scrolling still works. Defaults to false */
+  lockZoom?: boolean;
   /** called after the user scrolls or zooms */
   onChange?: (view: TBScrubberView) => void;
 }

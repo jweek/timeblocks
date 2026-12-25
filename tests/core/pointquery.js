@@ -20,76 +20,16 @@ const throwsKind = (fn, kind) => {
   return false;
 };
 
-let seed = 20261220;
-const random = (n) => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) % n);
-const pick = (list) => list[random(list.length)];
+const { ZONES, random, pick, query, generate } = require("./pointcases");
 
-const ZONES = ["America/New_York", "Australia/Sydney", "Australia/Lord_Howe", "Asia/Tokyo", "UTC"];
-// the days the clocks change in each zone, and an ordinary day
-const CHANGES = {
-  "America/New_York": [[2023, 3, 12], [2023, 11, 5], [2023, 6, 20]],
-  "Australia/Sydney": [[2023, 10, 1], [2023, 4, 2], [2023, 6, 20]],
-  "Australia/Lord_Howe": [[2023, 10, 1], [2023, 4, 2], [2023, 6, 20]],
-  "Asia/Tokyo": [[2023, 3, 12], [2023, 11, 5], [2023, 6, 20]],
-  UTC: [[2023, 3, 12], [2023, 11, 5], [2023, 6, 20]],
-};
-const leaf = () =>
-  pick([
-    () => `H(${random(24)})`,
-    () => `H(${random(24)}-${random(24)})`,
-    () => `N(${random(60)})`,
-    () => `S(${random(60)})`,
-    () => {
-      const m = random(60);
-      return `T(${random(24)}:${m}-${random(24)}:${(m + 1 + random(59)) % 60})`;
-    },
-    () => `DW(${1 + random(7)})`,
-    () => `RDM(${1 + random(31)}-${1 + random(31)})`,
-    () => `R(${1 + random(4)}H, 1H, ${random(24)}:00)`,
-    () => `H(2) AND N(${random(60)})`,
-    () => `H(1) AND S(${random(60)})`,
-  ])();
-const query = () => leaf() + pick([" OR ", " AND ", " - "]) + leaf() + (random(2) ? pick([" OR ", " - "]) + leaf() : "");
-
-// a second by second scan of the instants of a window, from the one-second ticks
-const scan = (tb, from, to) => {
-  // the instants in [from, to] in seconds that are on, in order
-  const out = [];
-  const total = to - from + 1;
-  for (let at = 0; at < total; at += 3600) {
-    const n = Math.min(3600, total - at);
-    // ticks of one second from an instant are on the wall clock, so ask for one instant at a time
-    for (let i = 0; i < n; i++) {
-      if (tb.isActive(new Date((from + at + i) * 1000))) out.push(from + at + i);
-    }
-  }
-  return out;
-};
-
-for (const zone of ZONES) {
-  for (const day of CHANGES[zone]) {
-    for (let k = 0; k < 14; k++) {
-      const text = query();
-      const tb = new TimeBlocks(text, { timeZone: zone });
-      const dayStart = tb.toInstant(...day).getTime() / 1000;
-      // a window of about two days around the change, scanned once
-      const windowFrom = dayStart - 6 * 3600;
-      const windowTo = dayStart + 36 * 3600;
-      const on = scan(tb, windowFrom, windowTo);
-      for (let q = 0; q < 6; q++) {
-        const within = pick([1, 2, 59, 3600, 4 * 3600, 10 * 3600]);
-        // the whole window of the query stays inside what was scanned
-        const start = windowFrom + within + random(windowTo - windowFrom - 2 * within);
-        const wantNext = on.find((t) => t > start && t <= start + within);
-        const gotNext = tb.next(new Date(start * 1000 + 250), within);
-        const wantPrev = [...on].reverse().find((t) => t < start && t >= start - within);
-        const gotPrev = tb.prev(new Date(start * 1000 + 250), within);
-        const label = `${zone} ${day.join("-")} ${text} from ${iso(new Date(start * 1000))} within ${within}`;
-        check(`next ${label}`, (wantNext === undefined ? null : wantNext * 1000) === (gotNext && gotNext.getTime()), `want ${wantNext === undefined ? null : iso(new Date(wantNext * 1000))} got ${iso(gotNext)}`);
-        check(`prev ${label}`, (wantPrev === undefined ? null : wantPrev * 1000) === (gotPrev && gotPrev.getTime()), `want ${wantPrev === undefined ? null : iso(new Date(wantPrev * 1000))} got ${iso(gotPrev)}`);
-      }
-    }
-  }
+for (const c of generate()) {
+  const tb = new TimeBlocks(c.schedule, { timeZone: c.zone });
+  const from = new Date(c.from);
+  const gotNext = tb.next(from, c.within);
+  const gotPrev = tb.prev(from, c.within);
+  const label = `${c.zone} ${c.schedule} from ${iso(from)} within ${c.within}`;
+  check(`next ${label}`, c.next === (gotNext && gotNext.getTime()), `want ${c.next === null ? null : iso(new Date(c.next))} got ${iso(gotNext)}`);
+  check(`prev ${label}`, c.prev === (gotPrev && gotPrev.getTime()), `want ${c.prev === null ? null : iso(new Date(c.prev))} got ${iso(gotPrev)}`);
 }
 
 // H(2) on the day the clocks skip 2:00 comes back as the next day's 2:00

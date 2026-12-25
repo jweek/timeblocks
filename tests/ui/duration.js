@@ -1,8 +1,8 @@
-// TBSpan reads and writes durations such as "1W + 1D" and adds them to a date on a zone's calendar.
+// TBDuration reads and writes durations such as "1W + 1D" and adds them to a date on a zone's calendar.
 const { TBZone } = require("timeblocks");
 const load = require("./load");
 
-const { TBSpan } = load("tbspan");
+const { TBDuration } = load("tbduration");
 
 let checked = 0;
 let failed = 0;
@@ -26,7 +26,7 @@ const throws = (name, fn) => {
     }
   }
 };
-const written = (text) => TBSpan.parse(text).toString();
+const written = (text) => TBDuration.parse(text).toString();
 
 eq("weeks and days", written("1W + 1D"), "1W + 1D");
 eq("three units", written("2Y + 3M + 1D"), "2Y + 3M + 1D");
@@ -45,16 +45,16 @@ eq("a taken unit larger than the added", written("1D + 1H - 1Y"), "1D + 1H - 1Y"
 eq("taking cancels adding", written("2D - 1D"), "1D");
 eq("taking everything leaves nothing", written("1D - 1D"), "");
 eq("round trip with a taken term", written(written("2Y - 1W - 1S + 4D")), "2Y + 4D - 1W - 1S");
-eq("of seconds", TBSpan.of(90061).toString(), "1D + 1H + 1N + 1S");
-eq("of a week and a day", TBSpan.of(691200).toString(), "1W + 1D");
+eq("of seconds", TBDuration.of(90061).toString(), "1D + 1H + 1N + 1S");
+eq("of a week and a day", TBDuration.of(691200).toString(), "1W + 1D");
 
 for (const bad of ["", "   ", "1", "W", "0D", "1X", "1D +", "+ 1D", "1.5D", "-1D", "1D 2H", "1D + + 1H", "1D -", "1D - - 1H", "- 1D", "1D - 0H", "1D + -3H"]) {
-  throws(`bad text ${JSON.stringify(bad)}`, () => TBSpan.parse(bad));
+  throws(`bad text ${JSON.stringify(bad)}`, () => TBDuration.parse(bad));
 }
-throws("zero seconds", () => TBSpan.of(0));
-throws("fraction of seconds", () => TBSpan.of(1.5));
+throws("zero seconds", () => TBDuration.of(0));
+throws("fraction of seconds", () => TBDuration.of(1.5));
 try {
-  TBSpan.parse("1D + 2Q");
+  TBDuration.parse("1D + 2Q");
 } catch (error) {
   eq("the message names the unit", /"Q"/.test(error.message), true);
 }
@@ -62,7 +62,7 @@ try {
 const utc = TBZone.of("UTC");
 const ny = TBZone.of("America/New_York");
 const at = (text) => new Date(text);
-const add = (text, from, zone) => TBSpan.parse(text).addTo(at(from), zone).toISOString();
+const add = (text, from, zone) => TBDuration.parse(text).addTo(at(from), zone).toISOString();
 
 eq("a month and back three days", add("1Y + 1M - 3D", "2023-01-01T00:00:00Z", utc), "2024-01-29T00:00:00.000Z");
 eq("taking a month first from the 31st", add("1M - 1D", "2023-01-31T00:00:00Z", utc), "2023-03-02T00:00:00.000Z");
@@ -78,5 +78,5 @@ eq("a skipped wall clock moves to the jump", add("2H", "2023-03-12T05:00:00Z", n
 eq("a day over fall back keeps the wall clock", add("1D", "2023-11-04T16:00:00Z", ny), "2023-11-05T17:00:00.000Z");
 eq("a month in a zone", add("1M", "2023-01-15T17:00:00Z", ny), "2023-02-15T17:00:00.000Z");
 
-console.log(`span: ${checked} checks, ${failed} failed`);
+console.log(`duration: ${checked} checks, ${failed} failed`);
 process.exit(failed ? 1 : 0);

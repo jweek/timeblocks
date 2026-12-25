@@ -1,6 +1,6 @@
 import { Source } from "./source";
 import { Periodic } from "./periodic";
-import { Span } from "./span";
+import { Duration } from "./duration";
 import { Modular } from "./modular";
 import { Pattern } from "./pattern";
 import { StepBudget } from "./stepbudget";
@@ -11,8 +11,8 @@ import { TBInterval } from "./tbinterval";
  * every day, and one without a year every year, each from its own anchor.
  */
 export class Repeat implements Source {
-  private every: Span;
-  private lasts: Span;
+  private every: Duration;
+  private lasts: Duration;
   private count: number;
   private timeOfDay: number;
   private date: DateParts;
@@ -22,8 +22,8 @@ export class Repeat implements Source {
   private joined: boolean;
 
   constructor(args: BlockRArgObj) {
-    this.every = Span.of(args.interval.value, args.interval.units);
-    this.lasts = Span.of(args.duration.value, args.duration.units);
+    this.every = Duration.of(args.interval.value, args.interval.units);
+    this.lasts = Duration.of(args.duration.value, args.duration.units);
     this.count = args.count;
     const [h = 0, n = 0, s = 0] = (args.start.time || "0")
       .split(":")
@@ -110,7 +110,7 @@ export class Repeat implements Source {
   private endOf(anchor: number, k: number): number {
     if (this.every.months && this.lasts.months) {
       const months = this.every.months * k + this.lasts.months;
-      return new Span(0, months).add(anchor, 1);
+      return new Duration(0, months).add(anchor, 1);
     }
     return this.lasts.add(this.every.add(anchor, k), 1);
   }

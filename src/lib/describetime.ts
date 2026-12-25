@@ -1,6 +1,7 @@
 import { Token } from "./token";
 import { TokenType } from "./tokentype";
 import { DescribeRuns } from "./describeruns";
+import { DescribeSpan } from "./describespan";
 
 /** Times of day as text, on a 24 hour clock. */
 export class DescribeTime {
@@ -20,29 +21,37 @@ export class DescribeTime {
   }
 
   /** the hours as spans, such as `9–17`, an hour `9–10`, and a wrapped span `22–2` */
-  static hours(values: number[]): string[] {
-    return DescribeRuns.runs(values, 0, 23).map((run) => `${run[0]}–${run[run.length - 1] + 1}`);
+  static hours(values: number[]): DescribeSpan[] {
+    return DescribeRuns.runs(values, 0, 23).map((run) => {
+      const end = run[run.length - 1] + 1;
+      return new DescribeSpan(run[0] * 3600, end * 3600, false, String(run[0]), String(end));
+    });
   }
 
-  /** the text of one argument of a T block, and the time it starts at */
-  static item(arg: Token): { text: string; at: number } {
+  /** one argument of a T block as a span or a point */
+  static item(arg: Token): DescribeSpan {
     const data = arg.data.value;
     switch (arg.type) {
       case TokenType.BLOCKARG_T_H:
-        return { text: `${Number(data)}–${Number(data) + 1}`, at: DescribeTime.seconds(data) };
+        return DescribeTime.hour(Number(data));
       case TokenType.BLOCKARG_T_N:
       case TokenType.BLOCKARG_T_S:
-        return { text: DescribeTime.clock(data), at: DescribeTime.seconds(data) };
+        return DescribeSpan.ofPoint(DescribeTime.seconds(data), DescribeTime.clock(data));
       default: {
         const lhs = DescribeTime.clock(data.lhs);
         const rhs = DescribeTime.clock(data.rhs);
-        const at = DescribeTime.seconds(data.lhs);
-        if (at === DescribeTime.seconds(data.rhs)) {
-          // a range with equal ends is the point
-          return { text: lhs.includes(":") ? lhs : `${lhs}–${Number(lhs) + 1}`, at };
+        const from = DescribeTime.seconds(data.lhs);
+        if (from === DescribeTime.seconds(data.rhs)) {
+          // a range with equal ends is the point, or the hour
+          return lhs.includes(":") ? DescribeSpan.ofPoint(from, lhs) : DescribeTime.hour(Number(lhs));
         }
-        return { text: `${lhs}–${rhs}`, at };
+        return new DescribeSpan(from, DescribeTime.seconds(data.rhs), false, lhs, rhs);
       }
     }
+  }
+
+  /** the span of one whole hour, `9–10` */
+  private static hour(h: number): DescribeSpan {
+    return new DescribeSpan(h * 3600, (h + 1) * 3600, false, String(h), String(h + 1));
   }
 }

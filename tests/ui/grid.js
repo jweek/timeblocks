@@ -7,7 +7,7 @@ const { ScrubGrid } = load("scrubgrid");
 const { ScrubLabels } = load("scrublabels");
 const { ScrubCellSize } = load("scrubcellsize");
 const { TBScrubLevel } = load("tbscrublevel");
-const { TBSpan } = load("tbspan");
+const { TBDuration } = load("tbduration");
 
 let checked = 0;
 let failed = 0;
@@ -44,7 +44,7 @@ for (const name of zones) {
   for (const [kind, tick] of combos) {
     // small spans for the fine ticks, so the checks stay quick
     const duration = tick < 3600 ? "3H" : tick < 86400 ? "3D" : kind === "year" ? "26M" : "14M";
-    const end = TBSpan.parse(duration).addTo(start, zone);
+    const end = TBDuration.parse(duration).addTo(start, zone);
     const label = `${name} ${kind} columns of ${tick}s`;
     let grid;
     try {
@@ -94,7 +94,7 @@ for (const name of zones) {
 // the widest columns
 {
   const zone = TBZone.of("UTC");
-  const make = (tick, row, from, span) => new ScrubGrid(zone, from, tick, row, TBSpan.parse(span).addTo(new Date(from), zone).getTime());
+  const make = (tick, row, from, span) => new ScrubGrid(zone, from, tick, row, TBDuration.parse(span).addTo(new Date(from), zone).getTime());
   check("31 days is the widest month", make(86400, TBInterval.MONTH, Date.UTC(2024, 1, 10), "1M").cellsPerColumn === 31);
   check("a leap year column has 53 cells of weeks", make(TBInterval.WEEK, TBInterval.YEAR, Date.UTC(2023, 5, 1), "1Y").cellsPerColumn === 53);
   check("twelve month columns in a year", make(TBInterval.MONTH, TBInterval.YEAR, Date.UTC(2023, 5, 1), "2Y").cellsPerColumn === 12);
@@ -130,7 +130,7 @@ for (const [name, tick, column] of [["7000 s in a day", 7000, TBInterval.DAY], [
   for (const zoneName of ["UTC", "America/New_York"]) {
     const zone = TBZone.of(zoneName);
     const start = Date.UTC(2023, 0, 15, 13, 20);
-    const grid = new ScrubGrid(zone, start, tick, column, TBSpan.parse("2Y").addTo(new Date(start), zone).getTime());
+    const grid = new ScrubGrid(zone, start, tick, column, TBDuration.parse("2Y").addTo(new Date(start), zone).getTime());
     let sum = 0;
     let ok = true;
     let why = "";
