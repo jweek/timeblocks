@@ -5,7 +5,7 @@
     "build:lib": "node build-library.js",
     "build:ui": "node ../ui/build.js",
     "test": "npm run build:lib && npm run build:ui && npm run test:core && npm run test:ui",
-    "test:core": "node core/run.js && node core/dst.js && node core/zones.js && node core/pointquery.js && node core/docs.js && node core/structure.js && node core/labels.js && node core/rdm.js && node core/describe.js && node core/preparser.js && node core/limits.js && node core/nolog.js",
+    "test:core": "node core/run.js && node core/dst.js && node core/zones.js && node core/pointquery.js && node core/docs.js && node core/structure.js && node core/labels.js && node core/rdm.js && node core/describe.js && node core/preparser.js && node core/limits.js && node core/nolog.js && node core/esm.mjs",
     "test:ui": "node ui/css.js && node ui/highlight.js && node ui/duration.js && node ui/blend.js && node ui/cache.js && node ui/grid.js && node ui/model.js && node ui/bundles.js && node ui/controls.js && node ui/fileeditor.js",
     "bench": "npm run build:lib && node core/bench.js && node core/benchsite.js"
   },

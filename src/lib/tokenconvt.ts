@@ -234,32 +234,35 @@ class TokenConvT {
 			//seconds range
 			this.convTRangeS(convObj, lSecs, rSecs, lMins, lHours);
 		} else {
-			// output second end caps
+			// output second end caps. A piece with equal ends would be one point, so it is left out
 			if (lPrecision == "S") {
 				offsetLN = 1;
 				this.convTRangeS(convObj, lSecs, 60, lMins, lHours);
 				addOrToken = true;
 			}
-			if (rPrecision == "S") {
+			if (rPrecision == "S" && rSecs > 0) {
 				if (addOrToken) convObj.retval.push(new Token(TokenType.LOGICAL_OR, new TokenDataOperator("OR"), convObj.token.tokenPos));
 				this.convTRangeS(convObj, 0, rSecs, rMins, rHours);
 				addOrToken = true;
 			}
 			if (lHours == rHours) {
 				// same hour, add minute range
-				if (addOrToken) convObj.retval.push(new Token(TokenType.LOGICAL_OR, new TokenDataOperator("OR"), convObj.token.tokenPos));
-				this.convTRangeN(convObj, lMins + offsetLN, rMins, lHours);
-				addOrToken = true;
-				offsetLH = 1;
+				if (lMins + offsetLN < rMins) {
+					if (addOrToken) convObj.retval.push(new Token(TokenType.LOGICAL_OR, new TokenDataOperator("OR"), convObj.token.tokenPos));
+					this.convTRangeN(convObj, lMins + offsetLN, rMins, lHours);
+					addOrToken = true;
+				}
 			} else {
 				// output minute end caps
 				if (lPrecision != "H") {
-					if (addOrToken) convObj.retval.push(new Token(TokenType.LOGICAL_OR, new TokenDataOperator("OR"), convObj.token.tokenPos));
-					this.convTRangeN(convObj, lMins + offsetLN, 60, lHours);
-					addOrToken = true;
+					if (lMins + offsetLN < 60) {
+						if (addOrToken) convObj.retval.push(new Token(TokenType.LOGICAL_OR, new TokenDataOperator("OR"), convObj.token.tokenPos));
+						this.convTRangeN(convObj, lMins + offsetLN, 60, lHours);
+						addOrToken = true;
+					}
 					offsetLH = 1;
 				}
-				if (rPrecision != "H") {
+				if (rPrecision != "H" && rMins > 0) {
 					if (addOrToken) convObj.retval.push(new Token(TokenType.LOGICAL_OR, new TokenDataOperator("OR"), convObj.token.tokenPos));
 					this.convTRangeN(convObj, 0, rMins, rHours);
 					addOrToken = true;

@@ -12,14 +12,14 @@ A TimeBlocks schedule will return activity data for a time range defined by star
 
 ## Table of Contents
 
-1. [Introduction](#md:introduction)
-2. [Installation](#md:installation)
-3. [Features](#md:features)
-4. [Folder Structure](#md:folder-structure)
-5. [Quick Start / Basic Usage](#md:quick-start-or-basic-usage)
-6. [TimeBlocks Schedule Sytax](#md:timeblocks-schedule-syntax)
-7. [Schedule Examples](md:examples)
-8. [License](#md:license)
+1. [Introduction](#introduction)
+2. [Installation](#installation)
+3. [Features](#features)
+4. [Folder Structure](#folder-structure)
+5. [Quick Start / Basic Usage](#quick-start-or-basic-usage)
+6. [TimeBlocks Schedule Syntax](#timeblocks-schedule-syntax)
+7. [Schedule Examples](#examples-1)
+8. [License](#license)
 
 ## Introduction
 
@@ -37,7 +37,7 @@ npm install timeblocks
 
 ## Features
 
-- Define complex schedules using the [TimeBlocks Schedule Syntax](#md:timeblocks-schedule-syntax).
+- Define complex schedules using the [TimeBlocks Schedule Syntax](#timeblocks-schedule-syntax).
 - Query schedules to get range data a bit arrays.
 - Efficiently handle large amounts of data.
 - Optimized to be fast and light.
@@ -46,10 +46,10 @@ npm install timeblocks
 
 `timeblocks` ships a UMD bundle with type definitions and a worker script. It has no DOM and no stylesheet:
 ```
-├──lib
-│ └──{ts type data}
+├──index.d.ts
 ├──tb-worker.js
-└──timeblocks-esm.js
+├──timeblocks-esm.js
+└──timeblocks.mjs
 ```
 
 The controls are in `timeblocks-ui` (`ui/`), with a bundle for each control and `timeblocks-ui.css`.
@@ -65,7 +65,7 @@ tb.next(new Date());
 tb.getRangeData(new Date(), TBInterval.DAY, 30).bits.toString();
 ```
 
-On a page, no bundler is needed. Load `timeblocks-esm.js`, then `timeblocks-ui.js` and `timeblocks-ui.css`, from `dist/` or a CDN such as `https://unpkg.com/timeblocks@1.2.0/dist/timeblocks-esm.js` and `https://unpkg.com/timeblocks-ui@0.3.0/dist/timeblocks-ui.js`. The core's exports (`TimeBlocks`, `TBInterval`, `TBZone` and the rest) become globals, and the controls are on `TimeBlocksUI`:
+On a page, no bundler is needed. Load `timeblocks-esm.js`, then `timeblocks-ui.js` and `timeblocks-ui.css`, from `dist/` or a CDN such as `https://unpkg.com/timeblocks@1.3.0/dist/timeblocks-esm.js` and `https://unpkg.com/timeblocks-ui@0.3.0/dist/timeblocks-ui.js`. The core's exports (`TimeBlocks`, `TBInterval`, `TBZone` and the rest) become globals, and the controls are on `TimeBlocksUI`:
 
 ```html
 <div id="calendar"></div>
@@ -77,7 +77,7 @@ On a page, no bundler is needed. Load `timeblocks-esm.js`, then `timeblocks-ui.j
 
 ## Examples
 
-The `examples/` folder has runnable pages for the query editor, the block editor, the calendar, the scrubber and the web worker. Run `npm ci` in the root once, then in `examples/`:
+The `examples/` folder has runnable pages for the query editor, the block editor, the calendar, the scrubber and the web worker. Once, run `npm ci` and `npm run build` in the root and `npm ci` in `ui/`. Then, in `examples/`:
 
 ```
 npm install
@@ -88,7 +88,7 @@ and open http://localhost:8086. `npm test` in `tests/` checks schedule results.
 
 ## Limits
 
-`getRangeData` takes an optional fourth argument with two limits. A query of more than `maxTicks` ticks (1,000,000 by default) fails with a `TBLimitError` before it starts. A query that needs more than `maxSteps` steps (5,000,000 by default, about a second) fails with a `TBLimitError` instead of running on. Two `R` blocks of fixed length are combined by arithmetic and never reach it. It can happen when `R` is negated or has month or year spans, such as `R(2S, 1S, 0:00:00) AND NOT R(2S, 1S, 0:00:00)` over a long range. `Infinity` turns either limit off.
+`getRangeData` takes an optional fourth argument with two limits. A query of more than `maxTicks` ticks (1,000,000 by default) fails with a `TBLimitError` before it starts. A query that needs more than `maxSteps` steps (5,000,000 by default, about a second) fails with a `TBLimitError` instead of running on. Two `R` blocks of fixed length are combined by arithmetic and never reach it. It can happen when `R` is negated or has month or year spans. `Infinity` turns either limit off.
 
 ```javascript
 const bits = tb.getRangeData(start, tickInterval, tickCount, { maxSteps: 1000000, maxTicks: 10000 }).bits;
@@ -97,7 +97,7 @@ const bits = tb.getRangeData(start, tickInterval, tickCount, { maxSteps: 1000000
 ## Returning Range Data from a Schedule
 
 ```javascript
-include { TimeBlocks, TBRangeData, TBInterval } from timeblocks;
+import { TimeBlocks, TBInterval } from "timeblocks";
 
 let schedule = `dw(mon-fri) and h(9-17) - dm(10-20)`;
 
@@ -112,7 +112,7 @@ console.log(range.bits.toString());
 
 ```
 
-Every date the library takes or returns is a `Date`. The schedule is read in `timeZone` (an IANA name, the machine's zone by default), and every day counts as 24 hours on that zone's clock. `tb.wallClock(date)` gives the year, month, day, hour, minute, second and weekday a `Date` has in the zone. `tb.toInstant(year, month, day, hour, minute, second)` goes the other way. `tickInterval` is any whole number of seconds. Multiples of `TBInterval.MONTH` and `TBInterval.YEAR` step calendar months and years.
+Every date the library takes or returns is a `Date`. The schedule is read in `timeZone` (an IANA name, the machine's zone by default), and a range of ticks has 24 hours in every day of that zone's clock. `tb.wallClock(date)` gives the year, month, day, hour, minute, second and weekday a `Date` has in the zone. `tb.toInstant(year, month, day, hour, minute, second)` goes the other way. `tickInterval` is any whole number of seconds. Multiples of `TBInterval.MONTH` and `TBInterval.YEAR` step calendar months and years.
 
 `TBRangeData` also has `tickStart(i)`, `tickEnd(i)`, `tickIndex(date)`, `isActive(from, to)` and `getActiveRanges()`.
 
@@ -143,7 +143,7 @@ A schedule that does not parse throws a `TBParseError`, with `row`, `colStart` a
 | `NONE`         | Default. No days/times. |                                              |
 | `DW(1-7)`      | Day of the week.        | 1=Mon to 7=Sun                               |
 | `DM(1-31)`     | Day of the month.       | 1-31                                         |
-| `RDM(1-31)`    | Reverse day of the month. | 1=last day to 31                           |
+| `RDM(1-31)`    | Reverse day of the month. | 1=last to 31=first                         |
 | `M(1-12)`      | Month of the year.      | 1=Jan to 12=Dec                              |
 | `Y(2023)`      | Year.                   | YYYY                                         |
 | `H(0-24)`      | Hour of the day.        | 0-23*                                        |
@@ -183,7 +183,7 @@ A schedule that does not parse throws a `TBParseError`, with `row`, `colStart` a
 - Non-time ranges (DW,DM,M,Y,D) INCLUDE the end value. e.g. DM(1-3) = DM(1,2,3).
 - Time ranges (H,N,S,T) EXCLUDE the end value. e.g. H(1-3) = H(1,2).
 - A range with equal ends is that one point (e.g., H(9-9) = H(9), T(9:30-9:30) = T(9:30)).
-- Ranges wrap when the first argument > second (e.g., DW(6-3) = DW(6,7,1,2,3), H(4-1) = H(4-23,0)).
+- Ranges wrap when the first argument > second (e.g., DW(6-3) = DW(6,7,1,2,3), H(4-1) = H(4-24,0)).
 - Dates are not validated (e.g., D(2/30) is valid but will never match). A range covers the days that exist in it, so D(2/30-3/31) = D(3/1-3/31).
 
 ## Specificity and Duration:
@@ -249,7 +249,7 @@ M(feb) /* or like this. */
 ## Time Zones and Daylight Saving:
 
 - Times are read in the time zone set on the TimeBlocks object: the machine's zone unless a timeZone is given.
-- Daylight saving is ignored: every day has 24 hours. H(2) still matches on the day 2:00 is skipped, and the hour repeated in autumn counts once.
+- Daylight saving: A schedule is evaluated against the time zone's wall clock. A day always contains 24 hours of ticks. In real time, the hour repeated in autumn occurs twice, so a schedule covering that hour is active twice. The hour skipped in spring never occurs, so a schedule covering that hour is not active then. The `tbjob` scheduler adjusts for both, so that a large-interval job runs neither twice nor not at all.
 
 ## Examples:
 
@@ -288,7 +288,7 @@ T(9-10:30, 11:45:15)
 //March 5th to 7th, any year.
 D(3/5-3/7)
 
-//April 12th, any year, to April 15th, 2023.
+//April 12th to April 15th, 2023.
 D(4/12-2023/4/15)
 
 //All of March 2023.

@@ -8,7 +8,7 @@
 | `NONE`         | Default. No days/times. |                                              |
 | `DW(1-7)`      | Day of the week.        | 1=Mon to 7=Sun                               |
 | `DM(1-31)`     | Day of the month.       | 1-31                                         |
-| `RDM(1-31)`    | Reverse day of the month. | 1=last day to 31                           |
+| `RDM(1-31)`    | Reverse day of the month. | 1=last to 31=first                         |
 | `M(1-12)`      | Month of the year.      | 1=Jan to 12=Dec                              |
 | `Y(2023)`      | Year.                   | YYYY                                         |
 | `H(0-24)`      | Hour of the day.        | 0-23*                                        |
@@ -48,7 +48,7 @@
 - Non-time ranges (DW,DM,M,Y,D) INCLUDE the end value. e.g. DM(1-3) = DM(1,2,3).
 - Time ranges (H,N,S,T) EXCLUDE the end value. e.g. H(1-3) = H(1,2).
 - A range with equal ends is that one point (e.g., H(9-9) = H(9), T(9:30-9:30) = T(9:30)).
-- Ranges wrap when the first argument > second (e.g., DW(6-3) = DW(6,7,1,2,3), H(4-1) = H(4-23,0)).
+- Ranges wrap when the first argument > second (e.g., DW(6-3) = DW(6,7,1,2,3), H(4-1) = H(4-24,0)).
 - Dates are not validated (e.g., D(2/30) is valid but will never match). A range covers the days that exist in it, so D(2/30-3/31) = D(3/1-3/31).
 
 ## Specificity and Duration:
@@ -114,6 +114,6 @@ M(feb) /* or like this. */
 ## Time Zones and Daylight Saving:
 
 - Times are read in the time zone set on the TimeBlocks object: the machine's zone unless a timeZone is given.
-- Daylight saving is ignored: every day has 24 hours. H(2) still matches on the day 2:00 is skipped, and the hour repeated in autumn counts once.
+- Daylight saving: A schedule is evaluated against the time zone's wall clock. A day always contains 24 hours of ticks. In real time, the hour repeated in autumn occurs twice, so a schedule covering that hour is active twice. The hour skipped in spring never occurs, so a schedule covering that hour is not active then. The `tbjob` scheduler adjusts for both, so that a large-interval job runs neither twice nor not at all.
 
 See [Examples](https://timeblocks.org/docs/examples).

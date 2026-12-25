@@ -30,8 +30,12 @@ try {
   fs.rmSync(entry, { force: true });
 }
 
-// webpack also writes a declaration file for every source file. Only the three files of the package stay.
-const keep = ["timeblocks-esm.js", "tb-worker.js", "index.d.ts"];
+// The ES module entry: it hands on the names of the one bundle, so that `import` and `require` get the same classes.
+const names = Object.keys(require(path.join(dist, "timeblocks-esm.js"))).sort();
+fs.writeFileSync(path.join(dist, "timeblocks.mjs"), `import timeblocks from "./timeblocks-esm.js";\n\nexport const { ${names.join(", ")} } = timeblocks;\nexport default timeblocks;\n`);
+
+// webpack also writes a declaration file for every source file. Only the files of the package stay.
+const keep = ["timeblocks-esm.js", "timeblocks.mjs", "tb-worker.js", "index.d.ts"];
 for (const name of fs.readdirSync(dist)) {
   if (!keep.includes(name)) fs.rmSync(path.join(dist, name), { recursive: true, force: true });
 }
