@@ -1,5 +1,5 @@
 import { TBWorkerMessenger } from "timeblocks";
-import { element, dateParts, message, onChange } from "../shared/page";
+import { element, dateParts, onChange } from "../shared/page";
 
 const newMessenger = () => TBWorkerMessenger.getInstance(new Worker("tb-worker.js"));
 let messenger = newMessenger();
@@ -18,19 +18,17 @@ onChange(async () => {
   const interval = Number(element<HTMLSelectElement>("tick").value);
   const count = Number(element<HTMLInputElement>("count").value);
 
-  try {
-    const validation = await messenger.validateSchedule(schedule);
-    const query = await messenger.getRangeData(start, count, interval, schedule);
-    if (request !== latest) return; // a newer edit has taken over
-    if (!query.success) throw new Error(query.error);
-    if (validation.success) tree.textContent = validation.result.asciiTree;
-    bits.textContent = String(query.result.rangeData.bits);
-  } catch (error) {
+  const validation = await messenger.validateSchedule(schedule);
+  const query = await messenger.getRangeData(start, count, interval, schedule);
+  if (request !== latest) return; // a newer edit has taken over
+  if (!query.success) {
     // a timed out worker is terminated by the library, so start another
-    if (message(error).startsWith("Worker timed out")) {
+    if (query.error?.startsWith("Worker timed out")) {
       messenger.destroy();
       messenger = newMessenger();
     }
-    throw error;
+    throw new Error(query.error);
   }
+  if (validation.success) tree.textContent = validation.result.asciiTree;
+  bits.textContent = String(query.result.rangeData.bits);
 });

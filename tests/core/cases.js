@@ -163,6 +163,9 @@ const cases = [
 
 // [schedule, expected parse error]
 const errors = [
+  // a repeat count is a whole number
+  ["R(2D, 1D, 2027/1/1, 1.5)", 'Invalid R block count at row:1, col:21-23 "1.5"'],
+  ["R(2D, 1D, 2027/1/1, 3x)", 'Invalid R block count at row:1, col:21-22 "3X"'],
   ["XX", 'Unrecognized token at row:1, col:1-2 "XX"'],
   ["H(9) AND XX", 'Unrecognized token at row:1, col:10-11 "XX"'],
   ["H(9) // c\r\nXX", 'Unrecognized token at row:2, col:1-2 "XX"'],

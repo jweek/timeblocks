@@ -151,7 +151,8 @@ export class TBRangeData {
   }
 
   /**
-   * each run of ticks that are on, from the start of its first tick to the end of its last
+   * each run of ticks that are on, from the start of its first tick to the end of its last.
+   * a run over a time the clocks skipped takes no time, and is left out
    */
   getActiveRanges(): { startDate: Date; endDate: Date }[] {
     const ranges: { startDate: Date; endDate: Date }[] = [];
@@ -161,7 +162,8 @@ export class TBRangeData {
       if (on && runStart < 0) {
         runStart = i;
       } else if (!on && runStart >= 0) {
-        ranges.push({ startDate: this.tickStart(runStart), endDate: this.tickEnd(i - 1) });
+        const range = { startDate: this.tickStart(runStart), endDate: this.tickEnd(i - 1) };
+        if (range.startDate.getTime() < range.endDate.getTime()) ranges.push(range);
         runStart = -1;
       }
     }

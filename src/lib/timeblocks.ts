@@ -15,6 +15,9 @@ import { TBPointOptions } from "./tbpointoptions";
 import { TBOptions } from "./tboptions";
 import { TBRangeOptions } from "./tbrangeoptions";
 import { TBPointSearch } from "./tbpointsearch";
+import { TBNegatedSource } from "./tbnegatedsource";
+import { TBSpan } from "./tbspan";
+import { TBSpanSearch } from "./tbspansearch";
 import { TBInstant } from "./tbinstant";
 import { TBTickStep } from "./tbtickstep";
 import type { TBWallClock } from "./tbwallclock";
@@ -140,6 +143,23 @@ export class TimeBlocks {
     const from = TBInstant.of(before).seconds;
     const found = TBPointSearch.search(this, from - this.checkWithin(within), from - 1, false, options);
     return found === null ? null : new Date(found * 1000);
+  }
+
+  /**
+   * the stretches the schedule is on between `from` and `to`, from the earliest. They are real
+   * time: a skipped hour is in none, and a repeated hour can be in two
+   * @param {Date} from - milliseconds are dropped
+   * @param {Date} to - milliseconds are dropped. The window ends before it
+   * @param {number} maxSpans - the most to list, 1 or more
+   * @param {TBPointOptions} [options] - `maxSteps` as in getRangeData, for each search
+   */
+  spans(from: Date, to: Date, maxSpans: number, options: TBPointOptions = {}): TBSpan[] {
+    return TBSpanSearch.forward(this, new TBNegatedSource(this.tree, this.timeZone), from, to, maxSpans, options);
+  }
+
+  /** as spans, but the last `maxSpans` of the window, still listed from the earliest */
+  spansBack(from: Date, to: Date, maxSpans: number, options: TBPointOptions = {}): TBSpan[] {
+    return TBSpanSearch.backward(this, new TBNegatedSource(this.tree, this.timeZone), from, to, maxSpans, options);
   }
 
   private checkWithin(within: number): number {

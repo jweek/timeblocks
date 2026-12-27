@@ -21,8 +21,14 @@ export class TBCalendar extends TBControl<TBCalendarOptions> {
 
   constructor(container: HTMLElement, options: TBCalendarOptions = {}) {
     super(container, "tb-calendar", options);
-    this.prepare();
-    this.render();
+    try {
+      this.prepare();
+      this.render();
+    } catch (error) {
+      // options that cannot be drawn leave nothing on the page
+      this.destroy();
+      throw error;
+    }
   }
 
   /** the view shown */

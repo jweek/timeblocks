@@ -384,5 +384,30 @@ const date = (s) => new Date(s);
   form.remove();
 }
 
+// a scrubber that cannot be made leaves nothing, and a file starts on its primary query
+{
+  const div = env.window.document.createElement("div");
+  env.window.document.body.append(div);
+  const row = new ui.TBScrubRow("", [new ui.TBScrubLayer(new TimeBlocks("H(9)", { timeZone: "UTC" }))]);
+  let thrown = false;
+  try {
+    new ui.TBScrubber(div, { rows: [row], duration: "bogus" });
+  } catch {
+    thrown = true;
+  }
+  eq("a bad duration throws", thrown, true);
+  eq("and no element is left", div.children.length, 0);
+  try {
+    new ui.TBCalendar(div, { viewType: "nope" });
+  } catch {}
+  eq("a calendar that cannot be made leaves nothing", div.children.length, 0);
+  const editor = new ui.TBQueryEditor(div, { schedule: "@.primary: @b\n@a: H(1)\n@b: H(2)", timeZone: "UTC" });
+  eq("starts on @.primary", editor.getActive(), "b");
+  editor.setSchedule("@.primary: @none\n@a: H(1)\n@b: H(2)");
+  eq("a primary the file lacks gives the first", editor.getActive(), "a");
+  editor.destroy();
+  div.remove();
+}
+
 console.log(`controls: ${checked} checks, ${failed} failed`);
 process.exit(failed ? 1 : 0);

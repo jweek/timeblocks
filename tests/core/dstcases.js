@@ -26,4 +26,17 @@ cases.push(["R(4W, 1W, 2023/5) daily", "R(4W, 1W, 2023/5)", [2023, 1, 1], D, 200
   [8, 36, 64, 92, 120, 148, 176].flatMap((from) => Array.from({ length: 7 }, (_, i) => from + i)).join()]);
 cases.push(["R(1D, 1H, 9:00) daily", "R(1D, 1H, 9:00)", [2023, 3, 10], D, 5, "0,1,2,3,4"]);
 
-module.exports = { ZONE, cases };
+// spans are real time: [schedule, from, to, the spans], as instants in UTC, on the days the clocks change in 2027
+const spanCases = [
+  // the skipped 2:00 hour is in no span
+  ["H(2)", "2027-03-14T05:00:00Z", "2027-03-14T09:00:00Z", []],
+  ["H(1-4)", "2027-03-14T05:00:00Z", "2027-03-14T09:00:00Z", [["2027-03-14T06:00:00Z", "2027-03-14T08:00:00Z"]]],
+  // the repeated 1:00 hour is on both times
+  ["H(1) AND N(15)", "2027-11-07T04:00:00Z", "2027-11-07T08:00:00Z",
+    [["2027-11-07T05:15:00Z", "2027-11-07T05:16:00Z"], ["2027-11-07T06:15:00Z", "2027-11-07T06:16:00Z"]]],
+].map(([schedule, from, to, spans]) => ({
+  schedule, zone: ZONE, from: Date.parse(from), to: Date.parse(to), max: 10, back: false,
+  spans: spans.map((span) => span.map((text) => Date.parse(text))),
+}));
+
+module.exports = { ZONE, cases, spanCases };

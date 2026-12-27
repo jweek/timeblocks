@@ -83,7 +83,7 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     this.blocksPanel = this.el("div", "tb-query__blocks");
     this.blocksPanel.hidden = true;
     this.blocks = new TBBlockEditor(this.blocksPanel, {
-      schedule: options.schedule ?? "",
+      // setSchedule below fills it, since the text of a file of queries is not one schedule
       timeZone: options.timeZone,
       onChange: (text) => this.fromBlocks(text),
       onOpen: (handle) => this.setActive(handle),
@@ -275,11 +275,17 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     this.drawPreview();
   }
 
+  /** the query a file starts on: the one `@.primary` names, else the first */
+  private static primaryOf(file: QueryFile): QueryItem {
+    const name = /@([A-Za-z][A-Za-z0-9_]*)/.exec(file.setting("primary") ?? "")?.[1].toLowerCase();
+    return file.items.find((item) => item.label.toLowerCase() === name) ?? file.items[0];
+  }
+
   /** the text box, selector, problems, description and preview for the text of a tb file */
   private updateFile(file: QueryFile): void {
     this.highlight.innerHTML = TBHighlighter.highlightFile(this.input.value) + "\n";
     const before = this.active;
-    if (!file.find(this.active)) this.active = file.items[0].label;
+    if (!file.find(this.active)) this.active = TBQueryEditor.primaryOf(file).label;
     const item = file.find(this.active)!;
     this.drawSelector(file, item);
     const problems = file.problems();

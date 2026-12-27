@@ -128,28 +128,9 @@ export class TBWorkerMessenger {
    */
   async validateSchedule(schedule: string): Promise<WorkerResponse> {
     try {
-      let response = this.messageWorker(
-        "validate",
-        { schedule: schedule },
-        2000
-      );
-      return response;
+      return await this.messageWorker("validate", { schedule: schedule }, 2000);
     } catch (error) {
-      // Check if error is an object with 'error' property
-      if (typeof error === "object" && error !== null && "error" in error) {
-        // Extract the error message if available
-        const errorMessage = (error as { error: string }).error;
-        return {
-          success: false,
-          error: errorMessage || "Failed to validate schedule",
-        };
-      } else {
-        // For cases where error structure is not as expected
-        return {
-          success: false,
-          error: "Failed to validate schedule",
-        };
-      }
+      return TBWorkerMessenger.failure(error, "Failed to validate schedule");
     }
   }
 
@@ -203,21 +184,13 @@ export class TBWorkerMessenger {
         };
       }
     } catch (error) {
-      // Check if error is an object with 'error' property
-      if (typeof error === "object" && error !== null && "error" in error) {
-        // Extract the error message if available
-        const errorMessage = (error as { error: string }).error;
-        return {
-          success: false,
-          error: errorMessage || "Failed to get range data",
-        };
-      } else {
-        // For cases where error structure is not as expected
-        return {
-          success: false,
-          error: "Failed to get range data",
-        };
-      }
+      return TBWorkerMessenger.failure(error, "Failed to get range data");
     }
+  }
+
+  /** what a rejected message resolves to: the worker's reply or a timeout, with its reason */
+  private static failure(error: unknown, fallback: string): WorkerResponse {
+    const reply = error as { error?: string; message?: string } | null;
+    return { success: false, error: reply?.error || reply?.message || fallback };
   }
 }

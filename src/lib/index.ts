@@ -7,6 +7,7 @@ export type { TBRangeOptions } from "./tbrangeoptions";
 export type { TBOptions } from "./tboptions";
 export type { TBDescribeOptions } from "./tbdescribeoptions";
 export type { TBPointOptions } from "./tbpointoptions";
+export type { TBSpan } from "./tbspan";
 export { TBZone } from "./tbzone";
 export type { TBWallClock } from "./tbwallclock";
 export { TBInstant } from "./tbinstant";

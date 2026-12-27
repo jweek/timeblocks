@@ -65,7 +65,7 @@ tb.next(new Date());
 tb.getRangeData(new Date(), TBInterval.DAY, 30).bits.toString();
 ```
 
-On a page, no bundler is needed. Load `timeblocks-esm.js`, then `timeblocks-ui.js` and `timeblocks-ui.css`, from `dist/` or a CDN such as `https://unpkg.com/timeblocks@1.3.0/dist/timeblocks-esm.js` and `https://unpkg.com/timeblocks-ui@0.3.0/dist/timeblocks-ui.js`. The core's exports (`TimeBlocks`, `TBInterval`, `TBZone` and the rest) become globals, and the controls are on `TimeBlocksUI`:
+On a page, no bundler is needed. Load `timeblocks-esm.js`, then `timeblocks-ui.js` and `timeblocks-ui.css`, from `dist/` or a CDN such as `https://unpkg.com/timeblocks@1.3.1/dist/timeblocks-esm.js` and `https://unpkg.com/timeblocks-ui@0.3.2/dist/timeblocks-ui.js`. The core's exports (`TimeBlocks`, `TBInterval`, `TBZone` and the rest) become globals, and the controls are on `TimeBlocksUI`:
 
 ```html
 <div id="calendar"></div>

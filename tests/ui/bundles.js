@@ -29,7 +29,7 @@ for (const name of ["timeblocks-ui", "timeblocks-ui-corporate", "timeblocks-ui-p
   check(fs.existsSync(path.join(dist, name + ".css")), `${name}.css is not in dist`);
 }
 const exportsMap = JSON.parse(fs.readFileSync(path.join(__dirname, "../../ui/package.json"), "utf8")).exports;
-check(exportsMap["./css/corporate"] === "./dist/timeblocks-ui-corporate.css" && exportsMap["./css/playground"] === "./dist/timeblocks-ui-playground.css", "the look stylesheets are not exported");
+check(exportsMap["./css/corporate"].default === "./dist/timeblocks-ui-corporate.css" && exportsMap["./css/playground"].default === "./dist/timeblocks-ui-playground.css", "the look stylesheets are not exported");
 const types = fs.readdirSync(path.join(dist, "types"));
 check(types.includes("index.d.ts") && types.includes("index_scrubber.d.ts"), "the type files are not in dist/types");
 console.log(`bundles: ${checked} checks, ${failed} failed`);

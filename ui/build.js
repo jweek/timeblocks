@@ -36,6 +36,8 @@ try {
 } finally {
   fs.rmSync(config, { force: true });
 }
+// what a type check finds behind the stylesheet imports
+fs.writeFileSync(path.join(types, "css.d.ts"), "export {};\n");
 for (const name of ["scrubber", "calendar", "blocks", "query"]) {
   const source = fs.readFileSync(path.join(__dirname, "src", `index_${name}.ts`), "utf8");
   fs.writeFileSync(path.join(types, `index_${name}.d.ts`), source.replace(/from "\.\/[a-z]+"/g, 'from "./index"'));

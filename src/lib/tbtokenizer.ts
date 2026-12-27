@@ -428,7 +428,8 @@ export class TBTokenizer {
     if (args.length > 3) {
       //parse count
       argValue.count = parseInt(args[3]);
-      if (isNaN(argValue.count) || argValue.count === 0) {
+      // parseInt stops at what it can't read, so the text has to be a whole number first
+      if (!/^\s*[+-]?\d+\s*$/.test(args[3]) || argValue.count === 0) {
         throw new Error(
           `Invalid R block count at row:${argPos[3].row}, col:${argPos[3].colStart}-${argPos[3].colEnd} "${args[3]}"`
         );

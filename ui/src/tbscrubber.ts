@@ -92,8 +92,14 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
     this.watchTheme(() => this.redraw());
 
     this.levelIndex = options.levels?.length ? options.level ?? options.levels.length - 1 : -1;
-    this.rebuild(true);
-    this.redraw();
+    try {
+      this.rebuild(true);
+      this.redraw();
+    } catch (error) {
+      // options that cannot be drawn leave nothing on the page
+      this.destroy();
+      throw error;
+    }
   }
 
   /** the first visible pixel across the content */
@@ -428,7 +434,8 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
       const top = TBScrubber.SCROLL + i * band;
       let lastY = -Infinity;
       for (const { place, text } of labels) {
-        const y = top + place * h + h / 2;
+        // the first label of short cells stays below the scroll bar
+        const y = Math.max(top + place * h + h / 2, top + gap / 2);
         if (y - lastY < gap) continue;
         lastY = y;
         ctx.fillText(text, 4, y);

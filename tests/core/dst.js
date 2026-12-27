@@ -21,6 +21,21 @@ const ticks = (schedule, [y, m, d], tick, count) => {
 
 const cases = table.map(([name, schedule, start, tick, count, expected]) => [name, ticks(schedule, start, tick, count), expected]);
 
+// a run of ticks over the skipped hour takes no time, so it is not a range
+const gap = new TimeBlocks("H(2)", { timeZone: ZONE });
+cases.push(["spring H(2) has no range", String(gap.getRangeData(gap.toInstant(2023, 3, 12), 3600, 24).getActiveRanges().length), "0"]);
+
+// spans and spansBack refuse a count that is not 1 or more
+const refused = (name) => {
+  try {
+    gap[name](new Date(0), new Date(1000), 0);
+    return "no error";
+  } catch (error) {
+    return error.message;
+  }
+};
+for (const name of ["spans", "spansBack"]) cases.push([`${name} with no room`, refused(name), "maxSpans must be a whole number, 1 or more"]);
+
 let failed = 0;
 for (const [name, actual, expected] of cases) {
   if (actual !== expected) {
