@@ -422,12 +422,14 @@ export class TBScrubber extends TBControl<TBScrubberOptions> {
     const h = this.cellHeight;
     const band = this.bandHeight;
     const labels = this.cellLabels();
+    // no label may run into the one above, whatever font the page gives
+    const gap = Math.max(TBScrubber.LABEL_GAP, parseFloat(/([\d.]+)px/.exec(ctx.font)?.[1] ?? "0"));
     this.options.rows.forEach((row, i) => {
       const top = TBScrubber.SCROLL + i * band;
       let lastY = -Infinity;
       for (const { place, text } of labels) {
         const y = top + place * h + h / 2;
-        if (y - lastY < TBScrubber.LABEL_GAP) continue;
+        if (y - lastY < gap) continue;
         lastY = y;
         ctx.fillText(text, 4, y);
       }

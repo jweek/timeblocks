@@ -149,10 +149,17 @@ export class BlockTree {
     this.tidy(group);
   }
 
-  /** removes a block or group, with one neighboring operator and the comments that belong to it */
+  /**
+   * Removes a block, with one neighboring operator and the comments that belong to it. Removing a
+   * group takes away its parentheses and NOT, and leaves what it holds in its place.
+   */
   remove(node: EditNode): void {
     const parent = this.parentOf(node);
     if (!parent) return;
+    if (node instanceof EditGroup && node.items.length) {
+      this.ungroup(node, parent);
+      return;
+    }
     const at = parent.items.indexOf(node);
     parent.items.splice(at, 1);
     if (parent.ops.length) parent.ops.splice(at === 0 ? 0 : at - 1, 1);
@@ -170,6 +177,23 @@ export class BlockTree {
   }
 
   // ---- repairs ----
+
+  /** puts the operands of a group, and the operators between them, where the group was */
+  private ungroup(group: EditGroup, parent: EditGroup): void {
+    // one operand keeps the NOT, as it does when a group is left with one
+    if (group.items.length === 1) {
+      this.dissolve(group);
+      return;
+    }
+    const at = parent.items.indexOf(group);
+    group.items[0].comments.unshift(...group.comments);
+    // comments at the end of the group stay ahead of what followed it
+    const next = parent.items[at + 1];
+    if (next) next.comments.unshift(...group.endComments);
+    else parent.endComments.unshift(...group.endComments);
+    parent.items.splice(at, 1, ...group.items);
+    parent.ops.splice(at, 0, ...group.ops);
+  }
 
   /** a group of parentheses left with one operand is dissolved, and one left with none is removed */
   private tidy(group: EditGroup): void {

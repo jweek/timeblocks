@@ -1,6 +1,6 @@
 {
   "name": "timeblocks-ui",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Controls for TimeBlocks schedules: scrubber, calendar, block editor and query editor",
   "main": "./dist/timeblocks-ui.js",
   "types": "./dist/types/index.d.ts",

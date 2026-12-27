@@ -193,6 +193,9 @@ layout("incomplete block keeps its comment", "H(1) AND H(2)", "// kept\nH(1)", (
 layout("comment from a spacer", "H(1) AND H(2)", "H(1)\n// top\nAND H(2)\n// end", (t) => { t.addCommentAt(t.root, 1, "top"); t.addCommentAt(t.root, 2, "end"); });
 layout("comment in an empty schedule", "", "// only\nNONE", (t) => t.addCommentAt(t.root, 0, "only"));
 layout("remove takes the comment", "// gone\nH(1) AND H(2)", "H(2)", (t) => t.remove(t.root.items[0]));
+layout("remove a group keeps its blocks", "H(1) OR (H(2) AND H(3)) - H(4)", "H(1)\nOR H(2)\nAND H(3)\n- H(4)", (t) => t.remove(t.root.items[1]));
+layout("remove a NOT group drops the NOT", "NOT (H(2) AND H(3))", "H(2)\nAND H(3)", (t) => t.remove(t.root.items[0]));
+layout("remove a group keeps its comments", "// top\n(H(1) AND H(2)\n// end\n) OR H(3)", "// top\nH(1)\nAND H(2)\n// end\nOR H(3)", (t) => t.remove(t.root.items[0]));
 layout("a comment at the end of a group", "(H(1) AND H(2)\n// end\n) OR H(3)", "(\n  H(1)\n  AND H(2)\n  // end\n)\nOR H(3)");
 
 console.log(`block editor: ${checked} schedules written back, ${edited} edits checked, ${failed} failed`);

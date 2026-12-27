@@ -73,6 +73,10 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     this.input = this.el("textarea", "tb-query__input");
     this.input.spellcheck = false;
     this.input.setAttribute("aria-label", "Schedule");
+    // the one field of the control that belongs to the page's form
+    this.input.removeAttribute("form");
+    if (options.name) this.input.name = options.name;
+    this.input.defaultValue = options.schedule ?? "";
     this.message = this.el("div", "tb-query__error");
     this.message.setAttribute("role", "alert");
     this.textPanel = this.el("div", "tb-query__text", this.el("div", "tb-query__editor", this.highlight, this.input), this.message);
@@ -89,6 +93,10 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     this.selectorBox.hidden = true;
     this.root.append(this.controlsBox, this.previewError, this.previewBox, this.selectorBox, tabs, this.textPanel, this.blocksPanel);
     this.listen(this.input, "input", () => this.typed());
+    // the form cannot point at a field that is hidden behind the blocks
+    this.listen(this.input, "invalid", () => this.show(false));
+    // on the document, since the editor may be put in a form after it is made
+    this.listen(document, "reset", (event) => this.formReset(event));
     this.onDestroy(() => {
       this.blocks.destroy();
       this.scrubber?.destroy();
@@ -112,6 +120,8 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     // a new text starts at its first query
     this.active = undefined;
     this.update();
+    // the blocks on screen are of the old text
+    if (!this.blocksPanel.hidden) this.show(true);
   }
 
   /** what the text of a tb file sets for the editor when the text is given: `@.column` and `@.locale`. They are starting values: what the page gave, and what the user changes with the controls, comes first */
@@ -165,12 +175,27 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
   }
 
   protected optionsChanged(partial: Partial<TBQueryEditorOptions>): void {
-    if (partial.schedule !== undefined) this.setSchedule(partial.schedule);
+    if ("name" in partial) this.input.name = partial.name ?? "";
+    if (partial.schedule !== undefined) {
+      this.input.defaultValue = partial.schedule;
+      this.setSchedule(partial.schedule);
+    }
     if (partial.preview !== undefined || "preview" in partial) this.setPreview(partial.preview);
     else this.update();
   }
 
   // ---- state ----
+
+  /** the form the editor is in was reset. The browser puts the text back after this event, and then the rest follows it */
+  private formReset(event: Event): void {
+    if (event.target !== this.input.form) return;
+    const timer = setTimeout(() => {
+      if (event.defaultPrevented) return;
+      this.setSchedule(this.input.value);
+      this.options.onChange?.(this.input.value, this.error, this.preview);
+    });
+    this.onDestroy(() => clearTimeout(timer));
+  }
 
   private typed(): void {
     this.stale = true;
@@ -242,6 +267,7 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     this.highlight.innerHTML = TBHighlighter.highlight(text) + "\n";
     this.error = this.check(text);
     this.message.textContent = this.error;
+    this.input.setCustomValidity(this.error);
     this.input.setAttribute("aria-invalid", String(this.error !== ""));
     this.blocksTab.disabled = this.error !== "";
     this.description.textContent = this.describeText(text);
@@ -263,6 +289,8 @@ export class TBQueryEditor extends TBControl<TBQueryEditorOptions> {
     );
     this.error = file.errorOf(item);
     this.input.setAttribute("aria-invalid", String(problems.length > 0));
+    const problem = problems[0];
+    this.input.setCustomValidity(problem ? `row ${problem.row}: ${problem.message}` : "");
     const inside = file.metaInside(item);
     const readable = this.error !== "" || this.readable(this.ownText(file, item));
     this.blocksTab.disabled = this.error !== "" || inside || !readable;

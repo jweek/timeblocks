@@ -225,7 +225,7 @@ export class TBBlockEditor extends TBControl<TBBlockEditorOptions> {
         this.button("Comment", this.edit(() => this.tree.addComment(node)), { className: "tb-button tb-blocks__add-comment", title: "Add a comment above" }),
         this.button("↑", this.edit(() => this.tree.move(node, -1)), { disabled: at === 0, title: "Move earlier", className: "tb-button tb-blocks__move" }),
         this.button("↓", this.edit(() => this.tree.move(node, 1)), { disabled: at === parent.items.length - 1, title: "Move later", className: "tb-button tb-blocks__move" }),
-        this.button("Remove", this.edit(() => this.tree.remove(node)), { className: "tb-button tb-blocks__remove" })
+        this.button("Remove", this.edit(() => this.tree.remove(node)), { className: "tb-button tb-blocks__remove", title: node instanceof EditGroup ? "Remove the group and keep its blocks" : "Remove this block" })
       )
     );
   }

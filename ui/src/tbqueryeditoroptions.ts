@@ -5,6 +5,8 @@ import { TBPreview } from "./tbpreview";
 export interface TBQueryEditorOptions {
   /** the schedule text. Defaults to none */
   schedule?: string;
+  /** the name the text is sent under when the editor is in a form */
+  name?: string;
   /** an IANA zone name. Defaults to the zone of the machine */
   timeZone?: string;
   /** a BCP 47 language tag for the dates the scrubber shows */

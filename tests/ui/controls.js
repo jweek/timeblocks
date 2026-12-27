@@ -358,5 +358,31 @@ const date = (s) => new Date(s);
   eq("destroy removes the editor", div.children.length, 0);
 }
 
+// the query editor in a form
+{
+  const form = env.window.document.createElement("form");
+  env.window.document.body.append(form);
+  const div = env.window.document.createElement("div");
+  form.append(div);
+  const editor = new ui.TBQueryEditor(div, { schedule: "H(9-11)", name: "schedule", timeZone: "UTC" });
+  const sent = () => new env.window.FormData(form).get("schedule");
+  const input = div.querySelector(".tb-query__input");
+  eq("the text is sent under the name", sent(), "H(9-11)");
+  eq("a valid schedule passes the form", form.checkValidity(), true);
+  click(div.querySelectorAll(".tb-query__tab")[1]);
+  eq("the fields of the blocks are not the form's", [...div.querySelectorAll(".tb-query__blocks select, .tb-query__blocks input")].every((f) => f.form === null), true);
+  editor.setSchedule("H(1)");
+  eq("setSchedule redraws the open blocks", div.querySelectorAll('.tb-blocks__toggle[aria-pressed="true"]').length, 1);
+  eq("and changes what is sent", sent(), "H(1)");
+  editor.setSchedule("H(");
+  eq("an invalid schedule fails the form", form.checkValidity(), false);
+  editor.setSchedule("@a: H(1)\n@b: H(");
+  eq("so does a file with a problem", form.checkValidity(), false);
+  editor.setOptions({ name: "other" });
+  eq("the name can change", input.name, "other");
+  editor.destroy();
+  form.remove();
+}
+
 console.log(`controls: ${checked} checks, ${failed} failed`);
 process.exit(failed ? 1 : 0);

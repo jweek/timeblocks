@@ -246,6 +246,18 @@
   outline-offset: 1px;
 }
 
+/* the fields are light in dark mode too, so the open list of a menu must be drawn light: in dark, the
+   item under the pointer is white on light */
+[data-tb-look="playground"] .tb-blocks .tb-select {
+  color-scheme: light;
+}
+
+[data-tb-look="playground"] .tb-blocks .tb-select option,
+[data-tb-look="playground"] .tb-blocks .tb-select optgroup {
+  background: var(--tb-blk-field);
+  color: var(--tb-blk-ink);
+}
+
 /* NOT is a light pill that fills in when it is on */
 
 [data-tb-look="playground"] .tb-blocks__block .tb-blocks__not,
@@ -334,6 +346,16 @@
 [data-tb-look="playground"] .tb-blocks__block .tb-blocks__toggle[aria-pressed="true"] {
   background: color-mix(in srgb, var(--tb-piece) 45%, var(--tb-blk-ink));
   color: var(--tb-blk-on);
+}
+
+/* what is on keeps its text readable under the pointer, over the hover colors of buttons that are off */
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__toggle[aria-pressed="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tb-piece) 65%, var(--tb-blk-ink));
+}
+
+[data-tb-look="playground"] .tb-blocks__block .tb-blocks__not[aria-pressed="true"]:hover:not(:disabled),
+[data-tb-look="playground"] .tb-blocks__group .tb-blocks__not[aria-pressed="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tb-blk-field) 85%, var(--tb-piece));
 }
 
 [data-tb-look="playground"] .tb-blocks__fields {

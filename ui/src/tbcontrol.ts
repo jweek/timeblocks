@@ -3,6 +3,9 @@
  * and removes everything it added when it is destroyed.
  */
 export abstract class TBControl<O extends object> {
+  /** an id no form has */
+  private static readonly NO_FORM = "timeblocks-no-form";
+
   protected readonly container: HTMLElement;
   protected readonly root: HTMLElement;
   protected options: O;
@@ -77,6 +80,8 @@ export abstract class TBControl<O extends object> {
   ): HTMLElementTagNameMap[K] {
     const node = document.createElement(tag);
     if (className) node.className = className;
+    // a control's own fields are no part of a form around it: they are not sent or reset, and Enter in one does not submit
+    if (tag === "input" || tag === "select" || tag === "textarea") node.setAttribute("form", TBControl.NO_FORM);
     node.append(...children);
     return node;
   }

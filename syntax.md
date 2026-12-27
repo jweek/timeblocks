@@ -8,7 +8,7 @@
 | `NONE`         | Default. No days/times. |                                              |
 | `DW(1-7)`      | Day of the week.        | 1=Mon to 7=Sun                               |
 | `DM(1-31)`     | Day of the month.       | 1-31                                         |
-| `RDM(1-31)`    | Reverse day of the month. | 1=last to 31=first                         |
+| `RDM(1-31)`    | Reverse day of the month. | range is reversed                          |
 | `M(1-12)`      | Month of the year.      | 1=Jan to 12=Dec                              |
 | `Y(2023)`      | Year.                   | YYYY                                         |
 | `H(0-24)`      | Hour of the day.        | 0-23*                                        |
